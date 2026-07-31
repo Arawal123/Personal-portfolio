@@ -1,5 +1,4 @@
 import Link from "next/link";
-import Image from "next/image";
 import MotionReveal from "@/components/MotionReveal";
 import SrfpGallery from "@/components/honours/SrfpGallery";
 import type { ResearchLogEntry } from "@/lib/content";
@@ -77,31 +76,17 @@ export function HomeHonour() {
   const honour = honours[0];
   return (
     <section className="minimal-section home-honour">
-      <MotionReveal className="content-shell home-honour__inner">
-        <p className="eyebrow">Honour · 2026</p>
-        <h2>{honour.title}</h2>
-        <div className="home-honour__meta">
-          <p className="home-honour__issuer">Indian Academy of Sciences<br />Indian National Science Academy<br />National Academy of Sciences, India</p>
-          <p>{honour.selection}</p>
-          <Link className="minimal-link" href="/honours">View complete record →</Link>
-        </div>
-      </MotionReveal>
-      <SrfpGallery compact />
-    </section>
-  );
-}
-
-export function HomePortalLinks() {
-  return (
-    <section className="home-portals" aria-label="Explore the research">
-      <Image src="/images/home-mist.png" alt="Mist moving over a dense evergreen forest." fill sizes="100vw" />
-      <div className="home-portals__veil" aria-hidden="true" />
-      <div className="page-shell home-portals__inner">
-        <p className="eyebrow">Explore the evidence</p>
-        <nav aria-label="Research destinations">
-          <Link href="/research"><span>01</span><strong>Research work</strong><i>→</i></Link>
-          <Link href="/log"><span>02</span><strong>Research log</strong><i>→</i></Link>
-        </nav>
+      <div className="page-shell home-honour__composition">
+        <MotionReveal className="home-honour__inner">
+          <p className="eyebrow">Honour · 2026</p>
+          <h2>{honour.title}</h2>
+          <div className="home-honour__meta">
+            <p className="home-honour__issuer">Indian Academy of Sciences<br />Indian National Science Academy<br />National Academy of Sciences, India</p>
+            <p>{honour.selection}</p>
+            <Link className="minimal-link" href="/honours">View complete record →</Link>
+          </div>
+        </MotionReveal>
+        <SrfpGallery compact />
       </div>
     </section>
   );

@@ -2,7 +2,8 @@ import Contact from "@/components/Contact";
 import FullBleedImageChapter from "@/components/FullBleedImageChapter";
 import Hero from "@/components/Hero";
 import Story from "@/components/Story";
-import { HomeHonour, HomePortalLinks, ShortJourney } from "@/components/home/HomeSections";
+import { HomeHonour, ShortJourney } from "@/components/home/HomeSections";
+import HomePortalLinks from "@/components/home/HomePortalLinks";
 
 export default function Home() {
   const structuredData = { "@context": "https://schema.org", "@type": "Person", name: "Arawal Shukla", url: "https://arawal.vercel.app", affiliation: { "@type": "CollegeOrUniversity", name: "Vellore Institute of Technology, Chennai" }, sameAs: ["https://github.com/Arawal123", "https://www.linkedin.com/in/arawal-shukla-63a140216/"] };
@@ -18,6 +19,7 @@ export default function Home() {
           eyebrow="From question to evidence"
           title={<>Research, while<br />it was changing.</>}
           align="center"
+          motionDirection="right"
           objectPosition="50% 54%"
         />
         <FullBleedImageChapter
@@ -27,6 +29,7 @@ export default function Home() {
           eyebrow="Work in motion"
           title={<>Ideas become<br />systems together.</>}
           align="left"
+          motionDirection="left"
           objectPosition="50% 52%"
           variant="translucent"
         />
@@ -37,6 +40,7 @@ export default function Home() {
           eyebrow="Reading before building"
           title={<>Questions need<br />deeper shelves.</>}
           align="right"
+          motionDirection="right"
           objectPosition="50% 46%"
           variant="translucent"
         />
@@ -49,6 +53,7 @@ export default function Home() {
           title={<>Clarity is<br />earned slowly.</>}
           body="Photograph by Verstappen Photography on Unsplash."
           align="center"
+          motionDirection="right"
           objectPosition="50% 58%"
           variant="translucent"
         />
@@ -60,6 +65,7 @@ export default function Home() {
           eyebrow="The journey"
           title={<>An idea<br />before evidence.</>}
           align="left"
+          motionDirection="left"
           objectPosition="50% 50%"
         />
         <ShortJourney />

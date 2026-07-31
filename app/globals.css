@@ -4224,9 +4224,18 @@ body::before {
 }
 
 .log-name-search i {
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  place-items: center;
   font-family: var(--font-serif), Didot, Georgia, serif;
   font-size: 2rem;
   font-style: normal;
+}
+
+.log-name-search i svg {
+  width: 2.45rem;
+  height: 2.45rem;
 }
 
 .log-name-search input {
@@ -4820,5 +4829,98 @@ body::before {
 
   .about-minimal__profile figure {
     min-height: 28rem;
+  }
+}
+
+/* Cinematic scroll choreography */
+.lenis:not(.lenis-autoToggle).lenis-stopped {
+  overflow: clip;
+}
+
+.lenis.lenis-smooth iframe {
+  pointer-events: none;
+}
+
+.full-bleed-chapter__media {
+  inset: -12% -3%;
+  transform-origin: center;
+}
+
+.full-bleed-chapter__shade {
+  will-change: opacity;
+}
+
+.full-bleed-chapter__copy {
+  will-change: transform, opacity;
+}
+
+.home-portals__media {
+  position: absolute;
+  inset: -12% -3%;
+  z-index: -2;
+  will-change: transform;
+}
+
+.home-portals__media img {
+  object-fit: cover;
+  opacity: 0.9;
+  filter: saturate(0.86) contrast(0.98);
+}
+
+.home-portals__inner {
+  will-change: transform;
+}
+
+.home-honour__composition {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(17rem, 0.5fr);
+  gap: clamp(3rem, 7vw, 8rem);
+  align-items: start;
+}
+
+.home-honour__composition .home-honour__inner {
+  display: block;
+  width: auto;
+  padding-bottom: 0;
+}
+
+.home-honour__composition .home-honour__meta {
+  margin-top: clamp(2.5rem, 5vw, 5rem);
+  padding-top: 0;
+}
+
+.home-honour__composition .home-honour__issuer {
+  max-width: 34rem;
+}
+
+.home-honour__composition .srfp-collage {
+  display: block;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+}
+
+.home-honour__composition .srfp-collage__caption {
+  margin-top: 1rem;
+}
+
+@media (max-width: 820px) {
+  .home-honour__composition {
+    grid-template-columns: 1fr;
+  }
+
+  .home-honour__composition .srfp-collage {
+    width: min(100%, 34rem);
+    margin-left: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .full-bleed-chapter__media,
+  .home-portals__media,
+  .home-portals__inner {
+    transform: none !important;
   }
 }

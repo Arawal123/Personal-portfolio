@@ -38,7 +38,12 @@ export default function LogArchive({ logs, initialQuery }: { logs: LogPreview[];
       <div className="log-name-search">
         <label htmlFor="log-entry-name">Search by entry name</label>
         <div>
-          <i aria-hidden="true">⌕</i>
+          <i aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.35" strokeLinecap="round" aria-hidden="true">
+              <circle cx="10.8" cy="10.8" r="6.8" />
+              <path d="m16 16 4.2 4.2" />
+            </svg>
+          </i>
           <input id="log-entry-name" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Begin typing a title…" autoComplete="off" />
           {query ? <button type="button" onClick={() => setQuery("")} aria-label="Clear search">×</button> : null}
         </div>
