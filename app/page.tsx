@@ -14,34 +14,34 @@ export default function Home() {
         <Story />
         <FullBleedImageChapter
           id="from-question-to-evidence"
-          src="/images/forest-bg.avif"
-          alt="A still forest lake and mountain landscape."
+          src="/images/home-forest-pines.png"
+          alt="Sunlight passing through a quiet pine forest."
           eyebrow="From question to evidence"
           title={<>Research, while<br />it was changing.</>}
           align="center"
           motionDirection="right"
-          objectPosition="50% 54%"
+          objectPosition="50% 52%"
         />
         <FullBleedImageChapter
           id="collaborative-work"
-          src="/images/home-collaboration.png"
-          alt="An overhead view of a collaborative engineering table with laptops and notebooks."
+          src="/images/home-open-books.png"
+          alt="Open books arranged into an overlapping field of pages."
           eyebrow="Work in motion"
           title={<>Ideas become<br />systems together.</>}
           align="left"
           motionDirection="left"
-          objectPosition="50% 52%"
+          objectPosition="50% 50%"
           variant="translucent"
         />
         <FullBleedImageChapter
           id="reading-before-building"
-          src="/images/home-library.png"
-          alt="A narrow library aisle framed by shelves and reading lights."
+          src="/images/home-magnifying-lens.png"
+          alt="A magnifying lens enlarging handwritten archival notes and photographs."
           eyebrow="Reading before building"
           title={<>Questions need<br />deeper shelves.</>}
           align="right"
           motionDirection="right"
-          objectPosition="50% 46%"
+          objectPosition="42% 58%"
           variant="translucent"
         />
         <HomePortalLinks />
