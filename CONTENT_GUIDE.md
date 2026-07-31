@@ -16,7 +16,7 @@ or:
 npm run log:new -- safegraph-cav "Entry title"
 ```
 
-The command creates a draft MDX file. Open it, replace the summary and body, set `draft` to `false`, and run `npm run content:validate`. Deleting the MDX file removes the entry from the archive, global search, sitemap, RSS feed, and related-project timeline at the next build.
+The command creates a private draft MDX file. Open it, replace the summary and body, set `draft` to `false`, choose its visibility deliberately, and run `npm run content:validate`. Deleting the MDX file removes the source record; prefer `private` when a record should remain preserved without becoming public.
 
 ## Frontmatter fields
 
@@ -24,7 +24,8 @@ The command creates a draft MDX file. Open it, replace the summary and body, set
 - `date`, `dateEnd`, `dateDisplay`: sortable date plus the exact public-facing label. Month-only dates such as `2026-05` are supported when a day is not defensible.
 - `dateConfidence`: `exact`, `approximate`, `reconstructed`, or `mixed`.
 - `entryTypes`: one or more of `experiment-note`, `technical-essay`, `reading-note`, `progress-update`.
-- `summary`, `tags`, `featured`, `draft`: archive and search fields.
+- `summary`, `tags`, `featured`, `negativeResult`, `draft`: archive and search fields.
+- `visibility`: `public`, `unlisted`, or `private`. Only `public` entries appear in routes, search, the homepage, project timelines, RSS, and metadata. `unlisted` and `private` records remain in the content archive but have no public route.
 - `sourceFile`, `sourceLineStart`, `sourceLineEnd`: provenance.
 - `lastReviewed`: final factual review date.
 
@@ -47,4 +48,4 @@ Use real photographs and project captures in `public/images/` and `public/projec
 
 ## Search indexing
 
-The root layout builds a compact index from the typed data and all non-draft MDX logs. Titles, summaries, tags, dates, methods, honours, and journey milestones are searchable with Cmd/Ctrl + K. No external search service is required.
+The compact index is fetched only when Cmd/Ctrl + K is first opened. It includes typed profile data and public, non-draft MDX logs; private and unlisted entries never enter the browser payload. No external search service is required.

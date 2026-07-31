@@ -1,10 +1,9 @@
 import Contact from "@/components/Contact";
+import FullBleedImageChapter from "@/components/FullBleedImageChapter";
 import Hero from "@/components/Hero";
-import ImageBreak from "@/components/ImageBreak";
 import Story from "@/components/Story";
-import { FeaturedResearch, IntentPathways, LogPreview, PersonalNote, PublicationsHonours, ResearchApproach, SelectedWork } from "@/components/home/HomeSections";
+import { HomeHonour, SelectedResearch, SelectedResearchLog, ShortJourney } from "@/components/home/HomeSections";
 import { getAllLogs } from "@/lib/content";
-import { journey } from "@/data/profile";
 
 export default async function Home() {
   const logs = await getAllLogs();
@@ -14,15 +13,28 @@ export default async function Home() {
       <main id="main-content">
         <Hero />
         <Story />
-        <IntentPathways />
-        <ImageBreak id="from-curiosity-to-evidence" src="/images/forest-bg.avif" alt="A still forest lake and mountain landscape." eyebrow="From curiosity to evidence" title="Where questions\nbecome systems." body="Research, experiments, failures, and the decisions that shaped the work." />
-        <FeaturedResearch />
-        <ResearchApproach />
-        <PublicationsHonours />
-        <SelectedWork />
-        <LogPreview logs={logs} />
-        <ImageBreak id="journey" src="/images/landscape-bg.avif" alt="Warm sunset light passing through branches over a distant landscape." eyebrow="Journey" title="A quiet line\nforward." body="Before execution came formulation: patient reading, a precise question, and the willingness to build evidence around it." align="bottom" timelineItems={journey.slice(0, 6).map((item) => ({ year: item.year, text: item.text }))} />
-        <PersonalNote />
+        <FullBleedImageChapter
+          id="from-question-to-evidence"
+          src="/images/forest-bg.avif"
+          alt="A still forest lake and mountain landscape."
+          eyebrow="From question to evidence"
+          title={<>Research, while<br />it was changing.</>}
+          align="center"
+          objectPosition="50% 54%"
+        />
+        <SelectedResearch />
+        <SelectedResearchLog logs={logs} />
+        <HomeHonour />
+        <FullBleedImageChapter
+          id="the-journey"
+          src="/images/landscape-bg.avif"
+          alt="Warm sunset light passing through branches over a distant landscape."
+          eyebrow="The journey"
+          title={<>An idea<br />before evidence.</>}
+          align="left"
+          objectPosition="50% 50%"
+        />
+        <ShortJourney />
         <Contact />
       </main>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }} />

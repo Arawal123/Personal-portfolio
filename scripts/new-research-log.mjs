@@ -24,6 +24,8 @@ const frontmatter = logFrontmatterSchema.parse({
   summary: "Replace this summary with a concise, factual account of the research milestone.",
   tags: [project === "vara-pinn" ? "VARA-PINN" : "SafeGraph-CAV"],
   featured: false,
+  negativeResult: false,
+  visibility: "private",
   draft: true,
   sourceFile: "manual-entry",
   sourceLineStart: 1,

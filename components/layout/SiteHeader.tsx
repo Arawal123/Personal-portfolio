@@ -3,14 +3,14 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
-import CommandPalette, { type SearchItem } from "@/components/search/CommandPalette";
+import CommandPalette from "@/components/search/CommandPalette";
 
 const nav = [
   ["Research", "/research"], ["Work", "/work"], ["Log", "/log"],
   ["Journey", "/journey"], ["About", "/about"], ["CV", "/cv"]
 ] as const;
 
-export default function SiteHeader({ searchItems }: { searchItems: SearchItem[] }) {
+export default function SiteHeader() {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -30,7 +30,7 @@ export default function SiteHeader({ searchItems }: { searchItems: SearchItem[] 
           ))}
         </div>
         <div className="site-nav__actions">
-          <CommandPalette items={searchItems} />
+          <CommandPalette />
           <button type="button" className="menu-trigger" aria-expanded={menuOpen} aria-controls="mobile-menu" onClick={() => setMenuOpen((value) => !value)}>
             {menuOpen ? "Close" : "Menu"}
           </button>

@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { identity } from "@/data/profile";
-import { registerGsap } from "@/lib/animations";
+import { prefersReducedMotion, registerGsap } from "@/lib/animations";
 
 export default function Hero() {
   const sectionRef = useRef<HTMLElement>(null);
@@ -13,6 +13,7 @@ export default function Hero() {
   const cueRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    if (prefersReducedMotion()) return;
     const { gsap, ScrollTrigger } = registerGsap();
     const section = sectionRef.current;
     if (!section) return;
@@ -60,9 +61,8 @@ export default function Hero() {
 
       if (heroImage) {
         gsap.to(heroImage, {
-          scale: 1.17,
-          yPercent: -7,
-          xPercent: 1.5,
+          scale: 1.05,
+          yPercent: -3,
           ease: "none",
           scrollTrigger: {
             trigger: section,
@@ -75,8 +75,8 @@ export default function Hero() {
 
       if (textRef.current) {
         gsap.to(textRef.current, {
-          y: -82,
-          opacity: 0.14,
+          y: -32,
+          opacity: 0.62,
           ease: "none",
           scrollTrigger: {
             trigger: section,
@@ -124,7 +124,7 @@ export default function Hero() {
             data-hero-line
             className="mb-6 text-[0.68rem] font-bold uppercase tracking-[0.42em] text-[#6f6a63]"
           >
-            {identity.shortRole}
+            Computer Science · Scientific Machine Learning · AI Systems
           </p>
           <h1 className="serif-display text-balance text-[clamp(4.6rem,12.6vw,12rem)] leading-[0.8] text-[#171717]">
             <span data-hero-line className="block">
@@ -138,10 +138,10 @@ export default function Hero() {
             data-hero-line
             className="mx-auto mt-8 max-w-sm text-sm uppercase tracking-[0.32em] text-[#6f6a63] lg:mx-0 lg:ml-[10vw]"
           >
-            Researcher, engineer, and builder of adaptive intelligent systems.
+            Researcher and engineer building adaptive intelligent systems.
           </p>
           <div data-hero-line className="hero-actions lg:ml-[10vw]">
-            <Link href="/research">Explore research <span>↗</span></Link>
+            <Link href="/log">Research Log <span>↗</span></Link>
             <a href={identity.cv} target="_blank" rel="noopener noreferrer">View CV <span>↗</span></a>
           </div>
           <div data-hero-line className="hero-social lg:ml-[10vw]">
@@ -153,13 +153,13 @@ export default function Hero() {
         <div className="relative z-0 mx-auto w-full max-w-[650px] lg:order-2">
           <div
             ref={imageRef}
-            className="relative mx-auto aspect-[0.83] min-h-[500px] overflow-hidden bg-[#efe9df] shadow-[0_48px_120px_rgba(23,23,23,0.12)] sm:min-h-[600px] lg:min-h-[68vh]"
+            className="relative mx-auto aspect-[0.83] overflow-hidden bg-[#efe9df] shadow-[0_48px_120px_rgba(23,23,23,0.12)] sm:min-h-[600px] lg:min-h-[68vh]"
           >
             <Image
               src="/images/arawal-red.jpg"
               alt="Arawal Shukla wearing a red sweatshirt."
               fill
-              priority
+              preload
               sizes="(max-width: 768px) 90vw, 52vw"
               className="object-cover object-[56%_50%]"
             />

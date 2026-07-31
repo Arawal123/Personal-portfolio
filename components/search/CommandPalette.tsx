@@ -26,11 +26,14 @@ function score(item: SearchItem, query: string) {
   return total;
 }
 
-export default function CommandPalette({ items }: { items: SearchItem[] }) {
+export default function CommandPalette() {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
+  const [items, setItems] = useState<SearchItem[]>([]);
+  const [loaded, setLoaded] = useState(false);
+  const [loadError, setLoadError] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
 
@@ -65,6 +68,25 @@ export default function CommandPalette({ items }: { items: SearchItem[] }) {
     }
     document.documentElement.classList.remove("overlay-open");
   }, [open]);
+
+  useEffect(() => {
+    if (!open || loaded) return;
+    const controller = new AbortController();
+    fetch("/search-index.json", { signal: controller.signal })
+      .then((response) => {
+        if (!response.ok) throw new Error("Search index unavailable");
+        return response.json() as Promise<SearchItem[]>;
+      })
+      .then((searchItems) => {
+        setItems(searchItems);
+        setLoaded(true);
+      })
+      .catch((error: unknown) => {
+        if (error instanceof DOMException && error.name === "AbortError") return;
+        setLoadError(true);
+      });
+    return () => controller.abort();
+  }, [loaded, open]);
 
   function onDialogKeyDown(event: React.KeyboardEvent) {
     if (event.key === "ArrowDown") {
@@ -112,13 +134,13 @@ export default function CommandPalette({ items }: { items: SearchItem[] }) {
               autoComplete="off"
             />
             <div className="command-results" aria-live="polite">
-              {results.length ? results.map((item, index) => (
+              {!loaded && !loadError ? <p className="command-empty">Loading the public archive…</p> : results.length ? results.map((item, index) => (
                 <Link key={`${item.type}-${item.href}`} href={item.href} className={index === active ? "is-active" : ""} onMouseEnter={() => setActive(index)} onClick={() => setOpen(false)}>
                   <span>{item.type}{item.meta ? ` · ${item.meta}` : ""}</span>
                   <strong>{item.title}</strong>
                   <p>{item.summary}</p>
                 </Link>
-              )) : <p className="command-empty">No exact thread found. Try a method, project, or year.</p>}
+              )) : <p className="command-empty">{loadError ? "Search is temporarily unavailable." : "No exact thread found. Try a method, project, or year."}</p>}
             </div>
           </div>
         </div>

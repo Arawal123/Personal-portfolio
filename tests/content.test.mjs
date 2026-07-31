@@ -41,4 +41,7 @@ test("both supplied journals produce unique milestone entries", async () => {
   assert.equal(vara.length, 22);
   assert.equal(safe.length, 24);
   assert.doesNotThrow(() => assertUniqueEntries([...vara, ...safe]));
+  assert.equal([...vara, ...safe].filter((entry) => entry.frontmatter.visibility === "public").length, 34);
+  assert.equal([...vara, ...safe].filter((entry) => entry.frontmatter.negativeResult).length, 9);
+  assert.equal(safe.find((entry) => entry.frontmatter.slug.includes("arxiv-submission-attempt"))?.frontmatter.visibility, "private");
 });

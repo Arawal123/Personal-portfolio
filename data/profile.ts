@@ -74,7 +74,7 @@ export const researchProjects: ResearchProject[] = [
       { label: "Controls", value: "Conserved sampling mass, mean-normalized multipliers, trust-radius limits, Pareto-style guards, snapshot/rollback, and full experiment logging." }
     ],
     metrics: [
-      { value: "33–46%", label: "mean reductions", context: "Across reported five-seed Kovasznay velocity, pressure, vorticity, residual, and global-objective quantities." },
+      { value: "33–46%", label: "mean reductions", context: "Relative to the matched baseline, reported five-seed Kovasznay means fell by approximately 33–46% across velocity, pressure, vorticity, residual, and the global objective." },
       { value: "9.1% / 26.2%", label: "cavity reconstruction gains", context: "Lower full-field velocity L2 / sparse-velocity MSE at Re=100 with 2% sparse CFD, across five seeds." },
       { value: "29/35 · 35/35", label: "paired metric wins", context: "Allen–Cahn / advection–diffusion; reported mean normalized reductions were 35.1% / 58.6%." },
       { value: "22/39", label: "variable-awareness wins", context: "Full VARA versus regional control without variable identity; +1.6% average, showing a smaller incremental multi-field effect." }

@@ -14,6 +14,7 @@ export const entryTypeSchema = z.enum([
   "reading-note",
   "progress-update"
 ]);
+export const visibilitySchema = z.enum(["public", "private", "unlisted"]);
 export const publicationStatusSchema = z.enum([
   "Published",
   "Accepted",
@@ -35,6 +36,8 @@ export const logFrontmatterSchema = z.object({
   summary: z.string().min(20),
   tags: z.array(z.string().min(1)).min(1),
   featured: z.boolean(),
+  negativeResult: z.boolean(),
+  visibility: visibilitySchema,
   draft: z.boolean(),
   sourceFile: z.string().min(1),
   sourceLineStart: z.number().int().positive(),
@@ -69,7 +72,7 @@ export function slugify(value) {
 function titleCase(value) {
   return value
     .toLowerCase()
-    .replace(/\b(?:vara|pinn|pde|cfd|eaai|cacc|sumo|traci|ieee|i4c|rar)\b/g, (part) =>
+    .replace(/\b(?:vara|pinn|pde|cfd|eaai|cacc|sumo|traci|ieee|i4c|rar|srfp)\b/g, (part) =>
       part.toUpperCase()
     )
     .replace(/(^|[\s–—:-])([a-z])/g, (_, before, letter) => before + letter.toUpperCase());
@@ -153,8 +156,7 @@ function cleanBody(lines) {
 
 function firstMeaningfulParagraph(body) {
   const paragraphs = body.split(/\n\s*\n/);
-  const paragraph =
-    paragraphs.find((part) => {
+  const meaningful = paragraphs.filter((part) => {
       const trimmed = part.trim();
       return (
         trimmed &&
@@ -162,15 +164,76 @@ function firstMeaningfulParagraph(body) {
         !trimmed.startsWith(">") &&
         !/^(Recorded by|Approximate dates|Repository:)/i.test(trimmed)
       );
-    }) ?? "A reconstructed research milestone preserved from the supplied project journal.";
+    });
+  const paragraph = meaningful.find((part) => !part.trim().endsWith(":")) ?? meaningful[0] ?? "A reconstructed research milestone preserved from the supplied project journal.";
   const compact = paragraph.replace(/\s+/g, " ").replace(/^[-*]\s*/, "").trim();
-  if (compact.length <= 260) return compact;
-  const clipped = compact.slice(0, 257);
-  const sentenceEnd = Math.max(clipped.lastIndexOf("."), clipped.lastIndexOf(";"));
-  return `${clipped.slice(0, sentenceEnd > 120 ? sentenceEnd + 1 : 257).trim()}…`;
+  const firstSentence = compact.match(/^.*?[.!?](?:\s|$)/)?.[0]?.trim();
+  if (firstSentence && firstSentence.length <= 300) return firstSentence;
+  if (compact.length <= 260) return /[.!?]$/.test(compact) ? compact : `${compact}.`;
+  const clipped = compact.slice(0, 250);
+  const sentenceEnd = Math.max(
+    clipped.lastIndexOf("."),
+    clipped.lastIndexOf("!"),
+    clipped.lastIndexOf("?")
+  );
+  if (sentenceEnd > 100) return clipped.slice(0, sentenceEnd + 1).trim();
+  const wordEnd = clipped.lastIndexOf(" ");
+  return `${clipped.slice(0, wordEnd > 120 ? wordEnd : 250).replace(/[,:;\s]+$/, "")}.`;
 }
 
-function tagsForEntry(project, text) {
+const privateSlugs = new Set([
+  "2026-06-22-manuscript-completion-and-first-arxiv-submission-attempt",
+  "2026-06-24-similarity-screening-and-final-submission-coordination",
+  "2026-06-25-final-precheck-and-ieee-i4c-2026-submission",
+  "2026-07-22-submission-metadata-and-authorship-audit"
+]);
+
+const unlistedSlugs = new Set([
+  "2026-06-20-major-manuscript-version-compiled",
+  "2026-06-23-draft-circulated-for-review-under-a-control-centered-title",
+  "2026-06-25-post-submission-repository-and-portfolio-consolidation",
+  "2026-06-30-submission-polish-integrity-review-and-surgical-edits",
+  "2026-07-13-declarations-and-submission-completeness",
+  "2026-07-30-final-identified-and-anonymized-manuscript-updates",
+  "2026-07-31-retrospective-consolidation-for-the-research-log-website",
+  "2026-07-31-retrospective-research-log-reconstruction"
+]);
+
+const featuredSlugs = new Set([
+  "2026-05-origin-of-the-idea",
+  "2026-05-21-first-complete-vara-pinn-v3-codebase",
+  "2026-05-25-five-seed-kovasznay-evidence-and-benchmark-expansion",
+  "2026-05-26-reference-free-cavity-control-and-the-first-major-revert",
+  "2026-06-07-generalized-vara-controller-v2",
+  "2026-06-12-formalizing-the-threat-model-and-attack-generator",
+  "2026-06-15-runtime-shield-implementation-and-interpretation",
+  "2026-06-17-main-held-out-benchmark-and-the-central-empirical-result",
+  "2026-06-19-invalid-communication-noise-sweep-discovered-and-excluded"
+]);
+
+const negativeResultSlugs = new Set([
+  "2026-05-26-reference-free-cavity-control-and-the-first-major-revert",
+  "2026-05-29-patch-aware-cavity-control-and-optimizer-schedule-caution",
+  "2026-06-08-hard-boundary-streamfunction-formulation",
+  "2026-06-11-near-wall-repair-and-low-reynolds-stabilization",
+  "2026-06-13-cavity-formulation-crisis-and-rebalancing",
+  "2026-06-15-sparse-cfd-reconstruction-and-a-long-debugging-cycle",
+  "2026-06-11-repository-setup-naming-import-failure-and-infrastructure-repair",
+  "2026-06-11-sumo-traci-setup-and-the-netgenerate-failure",
+  "2026-06-19-invalid-communication-noise-sweep-discovered-and-excluded"
+]);
+
+function visibilityForSlug(slug) {
+  if (privateSlugs.has(slug)) return "private";
+  if (unlistedSlugs.has(slug)) return "unlisted";
+  return "public";
+}
+
+function isNegativeResult(slug) {
+  return negativeResultSlugs.has(slug);
+}
+
+function tagsForEntry(project, slug, text) {
   const tags = project === "vara-pinn" ? ["VARA-PINN", "Scientific ML"] : ["SafeGraph-CAV", "Cyber-Physical Systems"];
   const candidates = [
     ["Kovasznay", /Kovasznay/i],
@@ -183,12 +246,12 @@ function tagsForEntry(project, text) {
     ["CACC", /CACC/i],
     ["SUMO", /SUMO|TraCI/i],
     ["Attack evaluation", /attack|FDI|replay|collusion/i],
-    ["Negative result", /revert|failed|invalid|negative result/i]
   ];
   for (const [tag, pattern] of candidates) {
     if (pattern.test(text) && !tags.includes(tag)) tags.push(tag);
     if (tags.length === 6) break;
   }
+  if (negativeResultSlugs.has(slug) && !tags.includes("Negative result") && tags.length < 6) tags.push("Negative result");
   return tags;
 }
 
@@ -242,8 +305,10 @@ export function extractVaraEntries(sourceText, sourceFile = "FULL_RESEARCH_LOG.t
       dateConfidence: start.confidence,
       entryTypes: detectEntryTypes(body),
       summary: firstMeaningfulParagraph(body),
-      tags: tagsForEntry("vara-pinn", `${start.title}\n${body}`),
-      featured: /five-seed|revert|manuscript|submission|reconstruction/i.test(start.title),
+      tags: tagsForEntry("vara-pinn", slug, `${start.title}\n${body}`),
+      featured: featuredSlugs.has(slug),
+      negativeResult: isNegativeResult(slug),
+      visibility: visibilityForSlug(slug),
       draft: false,
       sourceFile,
       sourceLineStart: start.index + 1,
@@ -287,8 +352,10 @@ export function extractSafeGraphEntries(sourceText, sourceFile = "SafeGraph-CAV_
       dateConfidence: start.confidence,
       entryTypes: detectEntryTypes(body),
       summary: firstMeaningfulParagraph(body),
-      tags: tagsForEntry("safegraph-cav", `${start.title}\n${body}`),
-      featured: /origin|held-out|invalid|SUMO|submission|audit/i.test(start.title),
+      tags: tagsForEntry("safegraph-cav", slug, `${start.title}\n${body}`),
+      featured: featuredSlugs.has(slug),
+      negativeResult: isNegativeResult(slug),
+      visibility: visibilityForSlug(slug),
       draft: false,
       sourceFile,
       sourceLineStart: start.index + 1,
@@ -302,7 +369,7 @@ export function extractSafeGraphEntries(sourceText, sourceFile = "SafeGraph-CAV_
 export function serializeEntry({ frontmatter, body }) {
   const orderedKeys = [
     "title", "slug", "project", "date", "dateEnd", "dateDisplay",
-    "dateConfidence", "entryTypes", "summary", "tags", "featured",
+    "dateConfidence", "entryTypes", "summary", "tags", "featured", "negativeResult", "visibility",
     "draft", "sourceFile", "sourceLineStart", "sourceLineEnd", "lastReviewed"
   ];
   const yaml = orderedKeys.map((key) => `${key}: ${JSON.stringify(frontmatter[key])}`).join("\n");

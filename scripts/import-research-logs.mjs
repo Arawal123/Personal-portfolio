@@ -67,7 +67,7 @@ for (const entry of allEntries) {
 }
 
 const report = {
-  schemaVersion: 1,
+  schemaVersion: 2,
   generated,
   skipped,
   totalEntries: allEntries.length,

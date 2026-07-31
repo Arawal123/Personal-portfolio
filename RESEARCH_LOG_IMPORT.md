@@ -34,8 +34,9 @@ node scripts/import-research-logs.mjs --vara C:\path\FULL_RESEARCH_LOG.txt --saf
 - Experiment notes, technical essays, reading notes, and progress updates.
 - Full source prose, including reversals and negative results.
 - Stable URL-safe slugs and source line ranges.
+- Explicit `public`, `unlisted`, or `private` visibility without deleting source records.
 
-The summary is clipped from the first meaningful source paragraph; it does not generate a new scientific claim.
+The summary uses the first complete, meaningful source sentence; it does not generate a new scientific claim or publish sensitive administrative details.
 
 ## Validation and troubleshooting
 

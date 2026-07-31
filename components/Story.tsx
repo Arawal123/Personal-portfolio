@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import Image from "next/image";
-import { registerGsap } from "@/lib/animations";
+import { prefersReducedMotion, registerGsap } from "@/lib/animations";
 
 export default function Story() {
   const sectionRef = useRef<HTMLElement>(null);
@@ -10,6 +10,7 @@ export default function Story() {
   const textRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    if (prefersReducedMotion()) return;
     const { gsap, ScrollTrigger } = registerGsap();
     const section = sectionRef.current;
     if (!section) return;
@@ -85,7 +86,7 @@ export default function Story() {
         <div className="lg:sticky lg:top-[13vh]">
           <div
             ref={imageRef}
-            className="relative aspect-[0.86] min-h-[520px] overflow-hidden bg-[#efe9df] lg:min-h-[72vh]"
+            className="relative aspect-[0.86] overflow-hidden bg-[#efe9df] sm:min-h-[520px] lg:min-h-[72vh]"
           >
             <Image
               src="/images/arawal-bw.jpg"
@@ -105,13 +106,13 @@ export default function Story() {
             Self becoming.
           </h2>
           <p className="mt-12 max-w-xl text-lg leading-9 text-[#3d3934] md:text-xl md:leading-10">
-            I am drawn to systems that can diagnose their own failures—especially
-            where machine learning meets physical or operational constraints.
+            I am drawn to systems that can recognize their own failures—especially
+            where learning meets a physical or operational constraint.
           </p>
           <p className="mt-7 max-w-xl text-lg leading-9 text-[#3d3934] md:text-xl md:leading-10">
-            The work here values method over theatre: reproducible experiments,
-            credible neutral paths, and limitations kept visible. It is a record
-            of learning in public, including the paths that had to be undone.
+            Research gives me the question; engineering makes it testable. The
+            discipline is in the experiment, the comparison, and the willingness
+            to keep a result that changes the direction of the work.
           </p>
         </div>
       </div>

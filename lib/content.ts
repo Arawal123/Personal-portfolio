@@ -17,6 +17,8 @@ const logFrontmatterSchema = z.object({
   summary: z.string(),
   tags: z.array(z.string()),
   featured: z.boolean(),
+  negativeResult: z.boolean(),
+  visibility: z.enum(["public", "private", "unlisted"]),
   draft: z.boolean(),
   sourceFile: z.string(),
   sourceLineStart: z.number(),
@@ -55,7 +57,7 @@ export function parseContentFile(source: string): ResearchLogEntry {
 
 const logsRoot = path.join(process.cwd(), "content", "logs");
 
-export const getAllLogs = cache(async (): Promise<ResearchLogEntry[]> => {
+const readAllLogs = cache(async (): Promise<ResearchLogEntry[]> => {
   const projectDirectories = await fs.readdir(logsRoot, { withFileTypes: true });
   const logs: ResearchLogEntry[] = [];
   for (const directory of projectDirectories.filter((entry) => entry.isDirectory())) {
@@ -68,6 +70,10 @@ export const getAllLogs = cache(async (): Promise<ResearchLogEntry[]> => {
   }
   return logs.sort((a, b) => b.date.localeCompare(a.date));
 });
+
+export const getAllLogs = cache(async (): Promise<ResearchLogEntry[]> =>
+  (await readAllLogs()).filter((entry) => entry.visibility === "public")
+);
 
 export const getLogBySlug = cache(async (slug: string) => {
   const logs = await getAllLogs();

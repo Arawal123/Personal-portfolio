@@ -3,9 +3,8 @@ import { Analytics } from "@vercel/analytics/next";
 import { Cormorant_Garamond, Manrope } from "next/font/google";
 import SiteHeader from "@/components/layout/SiteHeader";
 import SiteFooter from "@/components/layout/SiteFooter";
-import SmoothScroll from "@/components/SmoothScroll";
-import { getAllLogs } from "@/lib/content";
-import { honours, identity, journey, publications, researchProjects, siteUrl, workProjects } from "@/data/profile";
+import MotionProvider from "@/components/MotionProvider";
+import { siteUrl } from "@/data/profile";
 import "./globals.css";
 
 const serif = Cormorant_Garamond({
@@ -54,29 +53,20 @@ export const viewport: Viewport = {
   initialScale: 1
 };
 
-export default async function RootLayout({
+export default function RootLayout({
   children
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const logs = await getAllLogs();
-  const searchItems = [
-    ...researchProjects.map((item) => ({ type: "Research", title: item.acronym, summary: item.thesis, href: `/research/${item.slug}`, meta: item.status, tags: item.tags })),
-    ...logs.map((item) => ({ type: "Log", title: item.title, summary: item.summary, href: `/log/${item.slug}`, meta: item.dateDisplay, tags: item.tags })),
-    ...workProjects.map((item) => ({ type: "Work", title: item.title, summary: item.built, href: `/work/${item.slug}`, meta: item.category, tags: [...item.stack] })),
-    ...publications.map((item) => ({ type: "Publication", title: item.title, summary: item.abstract, href: "/publications", meta: item.status })),
-    ...honours.map((item) => ({ type: "Honour", title: item.title, summary: item.selection, href: "/honours", meta: item.date })),
-    ...journey.map((item) => ({ type: "Journey", title: item.title, summary: item.text, href: "/journey", meta: item.year })),
-    { type: "Profile", title: identity.education, summary: identity.statement, href: "/profile", meta: "Academic profile" }
-  ];
   return (
     <html lang="en" className={`${serif.variable} ${sans.variable}`}>
       <body>
         <a className="skip-link" href="#main-content">Skip to content</a>
-        <SmoothScroll />
-        <SiteHeader searchItems={searchItems} />
-        {children}
-        <SiteFooter />
+        <MotionProvider>
+          <SiteHeader />
+          {children}
+          <SiteFooter />
+        </MotionProvider>
         {process.env.VERCEL ? <Analytics /> : null}
       </body>
     </html>
