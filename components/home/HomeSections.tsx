@@ -99,8 +99,8 @@ export function HomePortalLinks() {
       <div className="page-shell home-portals__inner">
         <p className="eyebrow">Explore the evidence</p>
         <nav aria-label="Research destinations">
-          <Link href="/research"><span>01</span><strong>Research work</strong><i>↗</i></Link>
-          <Link href="/log"><span>02</span><strong>Research log</strong><i>↗</i></Link>
+          <Link href="/research"><span>01</span><strong>Research work</strong><i>→</i></Link>
+          <Link href="/log"><span>02</span><strong>Research log</strong><i>→</i></Link>
         </nav>
       </div>
     </section>

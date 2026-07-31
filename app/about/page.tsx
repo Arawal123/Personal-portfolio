@@ -1,7 +1,33 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import PageIntro from "@/components/layout/PageIntro";
 
-export const metadata: Metadata = { title: "About", description: "About Arawal Shukla—curiosity, research practice, engineering values, and current direction.", alternates: { canonical: "/about" } };
-export default function AboutPage() { return <main id="main-content" className="route-page about-page"><PageIntro eyebrow="About Arawal" title="Curiosity, made accountable." lead="I am a Computer Science undergraduate interested in systems that must learn under physical, operational, or evidential constraints." /><section className="page-shell about-editorial"><div className="about-editorial__portrait"><Image src="/images/arawal-red.jpg" alt="Portrait of Arawal Shukla in a red sweatshirt." fill sizes="(max-width: 900px) 100vw, 48vw" /></div><article><p className="eyebrow">Current direction</p><h2>I want to understand not only whether a model improves, but what allowed the improvement—and what it damaged on the way.</h2><p>That interest has moved from physics-informed learning into adaptive controller architectures and cyber-resilient systems. The common thread is judgment under imperfect information.</p><p>I value patient formulation, modular systems, reproducible experiments, and collaborators willing to keep limitations visible. The work is still changing; this site is designed to change with it.</p><div className="link-row"><Link href="/journey">Read the journey ↗</Link><Link href="/contact">Get in touch ↗</Link></div></article></section></main>; }
+export const metadata: Metadata = { title: "About", description: "Arawal Shukla is a pre-final-year Computer Science student working across scientific machine learning, adaptive AI, and cyber-physical systems.", alternates: { canonical: "/about" } };
+
+const highlights = [
+  ["Research", "VARA-PINN and SafeGraph-CAV"],
+  ["Recognition", "Science Academies’ Summer Research Fellow · 2026"],
+  ["Writing", "Two submitted research manuscripts"],
+  ["Engineering", "Interactive, database, and geospatial systems"]
+] as const;
+
+export default function AboutPage() {
+  return (
+    <main id="main-content" className="route-page about-minimal">
+      <header className="page-shell about-minimal__intro">
+        <div><p className="eyebrow">About</p><h1>About Arawal Shukla</h1></div>
+        <p>Pre-final-year B.Tech Computer Science and Engineering student at VIT Chennai, working across scientific machine learning, adaptive intelligent systems, and cyber-physical reliability.</p>
+      </header>
+      <section className="page-shell about-minimal__profile">
+        <figure><Image src="/images/arawal-red.jpg" alt="Portrait of Arawal Shukla." fill sizes="(max-width: 760px) 92vw, 34vw" /></figure>
+        <article>
+          <p className="eyebrow">Research background</p>
+          <h2>Scientific ML, adaptive AI, and cyber-physical systems.</h2>
+          <p>My research focuses on systems that identify local failure, adapt under constraints, and keep the consequences of intervention measurable. I work through reproducible experiments, matched comparisons, ablations, and explicit limitations.</p>
+          <div className="about-minimal__highlights">{highlights.map(([label, value]) => <div key={label}><span>{label}</span><strong>{value}</strong></div>)}</div>
+          <nav className="link-row" aria-label="About links"><Link href="/research">Research →</Link><Link href="/work">Selected work →</Link><Link href="/profile">Full profile →</Link></nav>
+        </article>
+      </section>
+    </main>
+  );
+}

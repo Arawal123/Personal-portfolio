@@ -23,7 +23,7 @@ export default async function LogPage({
   });
   return (
     <main id="main-content" className="route-page log-page">
-      <PageIntro eyebrow={`Research log · ${logs.length} public entries`} title="The work, including the reversals." lead="A chronological record reconstructed from repository history, manuscripts, project records, and remembered decisions. Negative experiments remain visible; administrative and sensitive records do not." aside={<p className="provenance-note">Dates may be exact, approximate, reconstructed, or mixed. Every entry carries its source range and review date.</p>} />
+      <PageIntro eyebrow={`${logs.length} public entries`} title="Research log." lead="A chronological record of experiments, technical notes, results, and research decisions across VARA-PINN and SafeGraph-CAV." aside={<p className="provenance-note">Dates may be exact, approximate, reconstructed, or mixed. Every entry carries its source range and review date.</p>} />
       <section className="route-section page-shell"><LogArchive logs={previews} initialQuery={initialQuery} /></section>
     </main>
   );

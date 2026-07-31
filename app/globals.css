@@ -4622,3 +4622,203 @@ body::before {
     height: 112vw;
   }
 }
+
+/* Final restraint pass */
+.full-bleed-chapter--translucent .full-bleed-chapter__image {
+  opacity: 0.82;
+  filter: saturate(0.88) contrast(0.96);
+}
+
+.full-bleed-chapter--translucent .full-bleed-chapter__shade,
+.full-bleed-chapter--translucent.full-bleed-chapter--center .full-bleed-chapter__shade,
+.full-bleed-chapter--translucent.full-bleed-chapter--right .full-bleed-chapter__shade {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.38));
+}
+
+.home-portals > img {
+  opacity: 0.84;
+  filter: saturate(0.82) contrast(0.96);
+}
+
+.home-portals__veil {
+  background: linear-gradient(110deg, rgba(248, 249, 247, 0.58), rgba(248, 249, 247, 0.1) 62%, rgba(248, 249, 247, 0.34));
+}
+
+.home-portals nav {
+  width: min(100%, 68rem);
+  gap: 1rem;
+  border: 0;
+  background: transparent;
+}
+
+.home-portals nav a {
+  min-height: clamp(7.5rem, 14vw, 10.5rem);
+  align-items: center;
+  border: 1px solid rgba(23, 23, 23, 0.36);
+  padding: clamp(1.25rem, 2.4vw, 2.2rem);
+  background: rgba(255, 255, 255, 0.5);
+}
+
+.home-portals nav strong {
+  font-size: clamp(1.8rem, 3.2vw, 3.2rem);
+  line-height: 1;
+}
+
+.home-portals nav i {
+  font-size: 1.4rem;
+  transition: transform 420ms var(--ease-editorial);
+}
+
+.home-portals nav a:hover i {
+  transform: translateX(0.7rem);
+}
+
+.srfp-collage {
+  max-width: 54rem;
+  grid-template-columns: minmax(0, 1fr) 14rem;
+}
+
+.srfp-collage__grid {
+  display: grid;
+  height: auto;
+  grid-template-columns: 1fr;
+  grid-template-rows: auto;
+  gap: 0.6rem;
+}
+
+.srfp-collage__grid figure {
+  grid-area: auto;
+}
+
+.srfp-collage__marks { min-height: 9rem; }
+.srfp-collage__gate { min-height: 14rem; }
+.srfp-collage__department { min-height: 18rem; }
+
+.about-minimal {
+  background: #fff;
+}
+
+.about-minimal__intro {
+  display: grid;
+  min-height: 44rem;
+  grid-template-columns: minmax(0, 1fr) minmax(17rem, 0.48fr);
+  gap: 4rem;
+  align-items: end;
+  border-bottom: 1px solid var(--line);
+  padding-block: clamp(8rem, 14vw, 12rem) clamp(3rem, 6vw, 5rem);
+}
+
+.about-minimal__intro h1 {
+  max-width: 13ch;
+  margin-top: 1rem;
+  font-family: var(--font-serif), Didot, Georgia, serif;
+  font-size: clamp(3rem, 6vw, 6rem);
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  line-height: 0.98;
+}
+
+.about-minimal__intro > p,
+.about-minimal__profile article > p:not(.eyebrow) {
+  color: var(--muted);
+  font-size: 0.94rem;
+  line-height: 1.85;
+}
+
+.about-minimal__profile {
+  display: grid;
+  grid-template-columns: minmax(17rem, 0.55fr) minmax(0, 1fr);
+  gap: clamp(3rem, 8vw, 9rem);
+  align-items: center;
+  padding-block: clamp(5rem, 10vw, 10rem);
+}
+
+.about-minimal__profile figure {
+  position: relative;
+  min-height: 34rem;
+  margin: 0;
+  overflow: hidden;
+  background: var(--paper);
+}
+
+.about-minimal__profile figure img {
+  object-fit: cover;
+  object-position: 55% 50%;
+}
+
+.about-minimal__profile h2 {
+  max-width: 18ch;
+  margin-block: 1rem 1.5rem;
+  font-family: var(--font-serif), Didot, Georgia, serif;
+  font-size: clamp(2rem, 3.5vw, 3.8rem);
+  font-weight: 500;
+  line-height: 1.04;
+}
+
+.about-minimal__highlights {
+  margin-top: 2.5rem;
+  border-top: 1px solid var(--line);
+}
+
+.about-minimal__highlights > div {
+  display: grid;
+  grid-template-columns: 8rem 1fr;
+  gap: 1rem;
+  padding-block: 1rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.about-minimal__highlights span {
+  color: var(--accent);
+  font-size: 0.57rem;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+
+.about-minimal__highlights strong {
+  font-size: 0.82rem;
+  font-weight: 500;
+}
+
+.about-minimal__profile .link-row {
+  margin-top: 2rem;
+}
+
+.contact-actions__icon {
+  align-self: start;
+  width: clamp(2.8rem, 4.4vw, 4.8rem);
+  height: auto;
+  transition: filter 320ms var(--ease-editorial), transform 420ms var(--ease-editorial);
+}
+
+.contact-actions > a:hover .contact-actions__icon {
+  filter: invert(1);
+  transform: translateY(-0.25rem);
+}
+
+@media (max-width: 760px) {
+  .home-portals nav,
+  .about-minimal__intro,
+  .about-minimal__profile,
+  .srfp-collage {
+    grid-template-columns: 1fr;
+  }
+
+  .home-portals nav a {
+    min-height: 7rem;
+  }
+
+  .srfp-collage__grid {
+    height: auto;
+  }
+
+  .about-minimal__intro {
+    min-height: 38rem;
+    gap: 2rem;
+  }
+
+  .about-minimal__profile figure {
+    min-height: 28rem;
+  }
+}

@@ -1,9 +1,10 @@
+import Image from "next/image";
 import { identity } from "@/data/profile";
 
 const contactLinks = [
-  { label: "LinkedIn", symbol: "in", detail: "Professional profile", href: identity.linkedin, external: true },
-  { label: "GitHub", symbol: "GH", detail: "Code and repositories", href: identity.github, external: true },
-  { label: "Email", symbol: "@", detail: identity.personalEmail, href: `mailto:${identity.personalEmail}`, external: false }
+  { label: "LinkedIn", icon: "/icons/linkedin.svg", detail: "Professional profile", href: identity.linkedin, external: true },
+  { label: "GitHub", icon: "/icons/github.svg", detail: "Code and repositories", href: identity.github, external: true },
+  { label: "Email", icon: "/icons/email.svg", detail: identity.personalEmail, href: `mailto:${identity.personalEmail}`, external: false }
 ] as const;
 
 export default function Contact() {
@@ -17,7 +18,7 @@ export default function Contact() {
       <nav className="contact-actions" aria-label="Contact links">
         {contactLinks.map((link) => (
           <a key={link.label} href={link.href} target={link.external ? "_blank" : undefined} rel={link.external ? "noopener noreferrer" : undefined}>
-            <span className="contact-actions__symbol" aria-hidden="true">{link.symbol}</span>
+            <Image className="contact-actions__icon" src={link.icon} alt="" width={72} height={72} aria-hidden="true" />
             <span><strong>{link.label}</strong><small>{link.detail}</small></span>
             <i aria-hidden="true">↗</i>
           </a>
