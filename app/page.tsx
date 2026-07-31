@@ -26,6 +26,26 @@ export default async function Home() {
         <SelectedResearchLog logs={logs} />
         <HomeHonour />
         <FullBleedImageChapter
+          id="experimental-discipline"
+          src="/images/unsplash-laboratory.jpg"
+          alt="A researcher working with samples in a laboratory."
+          eyebrow="Experimental discipline"
+          title={<>Every claim<br />earns its evidence.</>}
+          body="Photograph by Nathan Rimoux on Unsplash."
+          align="right"
+          objectPosition="50% 60%"
+        />
+        <FullBleedImageChapter
+          id="structure-before-spectacle"
+          src="/images/unsplash-architecture.jpg"
+          alt="Monochrome modern architecture shaped by a dramatic field of light."
+          eyebrow="Structure before spectacle"
+          title={<>Systems become<br />legible in light.</>}
+          body="Photograph by Cai Fang on Unsplash."
+          align="left"
+          objectPosition="50% 48%"
+        />
+        <FullBleedImageChapter
           id="the-journey"
           src="/images/landscape-bg.avif"
           alt="Warm sunset light passing through branches over a distant landscape."

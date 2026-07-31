@@ -1,5 +1,6 @@
 import Link from "next/link";
 import MotionReveal from "@/components/MotionReveal";
+import SrfpGallery from "@/components/honours/SrfpGallery";
 import type { ResearchLogEntry } from "@/lib/content";
 import { honours, journey, researchProjects } from "@/data/profile";
 
@@ -31,7 +32,7 @@ export function SelectedResearch() {
                 <p>{project.thesis}</p>
                 <nav aria-label={`${project.acronym} links`}>
                   <a href={project.repository} target="_blank" rel="noopener noreferrer">Repository ↗</a>
-                  <Link href={`/log?project=${project.slug}`}>Related logs →</Link>
+                  <Link href="/log">Related logs →</Link>
                 </nav>
               </div>
             </MotionReveal>
@@ -78,10 +79,13 @@ export function HomeHonour() {
       <MotionReveal className="content-shell home-honour__inner">
         <p className="eyebrow">Honour · 2026</p>
         <h2>{honour.title}</h2>
-        <p className="home-honour__issuer">Indian Academy of Sciences<br />Indian National Science Academy<br />National Academy of Sciences, India</p>
-        <p>{honour.selection}</p>
-        <Link className="minimal-link" href="/honours">View honour →</Link>
+        <div className="home-honour__meta">
+          <p className="home-honour__issuer">Indian Academy of Sciences<br />Indian National Science Academy<br />National Academy of Sciences, India</p>
+          <p>{honour.selection}</p>
+          <Link className="minimal-link" href="/honours">View complete record →</Link>
+        </div>
       </MotionReveal>
+      <SrfpGallery compact />
     </section>
   );
 }

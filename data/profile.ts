@@ -23,7 +23,7 @@ export type ResearchProject = {
   contribution: string;
   personalContribution: string;
   year: string;
-  status: "Submitted";
+  status: "Preprint" | "Submitted" | "Under Review" | "Accepted";
   venue: string;
   role: string;
   people: string[];
