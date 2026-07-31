@@ -23,12 +23,11 @@ export default function Story() {
       if (imageWrap) {
         gsap.fromTo(
           imageWrap,
-          { clipPath: "inset(10% 0% 10% 0%)", filter: "blur(7px)" },
+          { clipPath: "inset(16% 0% 16% 0%)" },
           {
             clipPath: "inset(0% 0% 0% 0%)",
-            filter: "blur(0px)",
-            duration: 1.4,
-            ease: "expo.out",
+            duration: 1.2,
+            ease: "power3.out",
             scrollTrigger: {
               trigger: section,
               start: "top 62%",
@@ -40,8 +39,8 @@ export default function Story() {
 
       if (portraitImage) {
         gsap.to(portraitImage, {
-          scale: 1.045,
-          yPercent: -2.5,
+          scale: 1.08,
+          yPercent: -5,
           ease: "none",
           scrollTrigger: {
             trigger: section,
@@ -55,13 +54,13 @@ export default function Story() {
       if (storyLines?.length) {
         gsap.fromTo(
           storyLines,
-          { clipPath: "inset(0% 0% 100% 0%)", filter: "blur(4px)" },
+          { opacity: 0, y: 36 },
           {
-            clipPath: "inset(0% 0% 0% 0%)",
-            filter: "blur(0px)",
-            duration: 1.15,
-            stagger: 0.1,
-            ease: "expo.out",
+            opacity: 1,
+            y: 0,
+            duration: 1,
+            stagger: 0.14,
+            ease: "power3.out",
             scrollTrigger: {
               trigger: section,
               start: "top 58%",

@@ -1,5 +1,4 @@
 import type { Metadata, Viewport } from "next";
-import { ViewTransition } from "react";
 import { Analytics } from "@vercel/analytics/next";
 import { Bodoni_Moda, Manrope } from "next/font/google";
 import SiteHeader from "@/components/layout/SiteHeader";
@@ -66,13 +65,7 @@ export default function RootLayout({
         <a className="skip-link" href="#main-content">Skip to content</a>
         <MotionProvider>
           <SiteHeader />
-          <ViewTransition
-            enter={{ "nav-forward": "nav-forward", "nav-back": "nav-back", default: "none" }}
-            exit={{ "nav-forward": "nav-forward", "nav-back": "nav-back", default: "none" }}
-            default="none"
-          >
-            {children}
-          </ViewTransition>
+          {children}
           <SiteFooter />
         </MotionProvider>
         {process.env.VERCEL ? <Analytics /> : null}

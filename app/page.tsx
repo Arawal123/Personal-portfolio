@@ -4,7 +4,6 @@ import Hero from "@/components/Hero";
 import Story from "@/components/Story";
 import { HomeHonour, ShortJourney } from "@/components/home/HomeSections";
 import HomePortalLinks from "@/components/home/HomePortalLinks";
-import HomeSelectedWork from "@/components/home/HomeSelectedWork";
 
 export default function Home() {
   const structuredData = { "@context": "https://schema.org", "@type": "Person", name: "Arawal Shukla", url: "https://arawal.vercel.app", affiliation: { "@type": "CollegeOrUniversity", name: "Vellore Institute of Technology, Chennai" }, sameAs: ["https://github.com/Arawal123", "https://www.linkedin.com/in/arawal-shukla-63a140216/"] };
@@ -18,7 +17,7 @@ export default function Home() {
           src="/images/forest-bg.avif"
           alt="A still forest lake and mountain landscape."
           eyebrow="From question to evidence"
-          title={<>Between code<br />and calm.</>}
+          title={<>Research, while<br />it was changing.</>}
           align="center"
           motionDirection="right"
           objectPosition="50% 54%"
@@ -59,7 +58,6 @@ export default function Home() {
           variant="translucent"
         />
         <HomeHonour />
-        <HomeSelectedWork />
         <FullBleedImageChapter
           id="the-journey"
           src="/images/landscape-bg.avif"

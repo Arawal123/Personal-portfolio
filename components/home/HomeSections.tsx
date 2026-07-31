@@ -1,9 +1,8 @@
 import Link from "next/link";
 import MotionReveal from "@/components/MotionReveal";
 import SrfpGallery from "@/components/honours/SrfpGallery";
-import JourneyProgress from "@/components/home/JourneyProgress";
 import type { ResearchLogEntry } from "@/lib/content";
-import { honours, researchProjects } from "@/data/profile";
+import { honours, journey, researchProjects } from "@/data/profile";
 
 const featuredLogSlugs = [
   "2026-05-origin-of-the-idea",
@@ -94,5 +93,14 @@ export function HomeHonour() {
 }
 
 export function ShortJourney() {
-  return <JourneyProgress />;
+  const selected = [journey[0], journey[1], journey[3], journey[5]];
+  return (
+    <section className="minimal-section home-journey">
+      <div className="content-shell">
+        <MotionReveal className="minimal-section__heading"><p className="eyebrow">Journey</p><h2>Four turning points.</h2></MotionReveal>
+        <ol>{selected.map((item, index) => <li key={`${item.year}-${item.title}`}><span>0{index + 1}</span><time>{item.year}</time><div><h3>{item.title}</h3><p>{item.text}</p></div></li>)}</ol>
+        <Link className="minimal-link" href="/journey">Complete journey →</Link>
+      </div>
+    </section>
+  );
 }

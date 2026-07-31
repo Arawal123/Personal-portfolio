@@ -27,16 +27,18 @@ export default function Hero() {
         gsap.fromTo(
           imageWrap,
           {
-            clipPath: "inset(12% 0% 12% 0%)",
-            scale: 1.025,
-            filter: "blur(8px)"
+            clipPath: "inset(18% 0% 18% 0%)",
+            y: 46,
+            scale: 0.96,
+            opacity: 0.86
           },
           {
             clipPath: "inset(0% 0% 0% 0%)",
+            y: 0,
             scale: 1,
-            filter: "blur(0px)",
+            opacity: 1,
             duration: 1.75,
-            ease: "expo.out"
+            ease: "power3.out"
           }
         );
       }
@@ -44,23 +46,23 @@ export default function Hero() {
       if (heroLines?.length) {
         gsap.fromTo(
           heroLines,
-          { yPercent: 108, clipPath: "inset(0% 0% 100% 0%)", filter: "blur(5px)" },
+          { y: 58, opacity: 0, clipPath: "inset(0% 0% 100% 0%)" },
           {
-            yPercent: 0,
+            y: 0,
+            opacity: 1,
             clipPath: "inset(0% 0% 0% 0%)",
-            filter: "blur(0px)",
-            duration: 1.5,
-            stagger: 0.12,
-            delay: 0.1,
-            ease: "expo.out"
+            duration: 1.35,
+            stagger: 0.16,
+            delay: 0.16,
+            ease: "power3.out"
           }
         );
       }
 
       if (heroImage) {
         gsap.to(heroImage, {
-          scale: 1.035,
-          yPercent: -1.8,
+          scale: 1.05,
+          yPercent: -3,
           ease: "none",
           scrollTrigger: {
             trigger: section,
@@ -73,9 +75,8 @@ export default function Hero() {
 
       if (textRef.current) {
         gsap.to(textRef.current, {
-          y: -18,
-          opacity: 0.78,
-          filter: "blur(1.5px)",
+          y: -32,
+          opacity: 0.62,
           ease: "none",
           scrollTrigger: {
             trigger: section,
