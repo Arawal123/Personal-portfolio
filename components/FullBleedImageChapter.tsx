@@ -14,6 +14,7 @@ type FullBleedImageChapterProps = {
   body?: string;
   align?: "left" | "center" | "right";
   objectPosition?: string;
+  variant?: "default" | "translucent";
 };
 
 export default function FullBleedImageChapter({
@@ -24,7 +25,8 @@ export default function FullBleedImageChapter({
   title,
   body,
   align = "left",
-  objectPosition = "50% 50%"
+  objectPosition = "50% 50%",
+  variant = "default"
 }: FullBleedImageChapterProps) {
   const sectionRef = useRef<HTMLElement>(null);
   const reducedMotion = useReducedMotion();
@@ -37,7 +39,7 @@ export default function FullBleedImageChapter({
   const imageOpacity = useTransform(scrollYProgress, [0, 0.22, 1], [0.94, 1, 1]);
 
   return (
-    <section ref={sectionRef} id={id} className={`full-bleed-chapter full-bleed-chapter--${align}`}>
+    <section ref={sectionRef} id={id} className={`full-bleed-chapter full-bleed-chapter--${align} full-bleed-chapter--${variant}`}>
       <motion.div
         className="full-bleed-chapter__media"
         style={reducedMotion ? undefined : { y: imageY, scale: imageScale, opacity: imageOpacity }}

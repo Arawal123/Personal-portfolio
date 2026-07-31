@@ -3,7 +3,6 @@ import { Analytics } from "@vercel/analytics/next";
 import { Bodoni_Moda, Manrope } from "next/font/google";
 import SiteHeader from "@/components/layout/SiteHeader";
 import SiteFooter from "@/components/layout/SiteFooter";
-import RoutePhotoCoda from "@/components/layout/RoutePhotoCoda";
 import MotionProvider from "@/components/MotionProvider";
 import { siteUrl } from "@/data/profile";
 import "./globals.css";
@@ -67,7 +66,6 @@ export default function RootLayout({
         <MotionProvider>
           <SiteHeader />
           {children}
-          <RoutePhotoCoda />
           <SiteFooter />
         </MotionProvider>
         {process.env.VERCEL ? <Analytics /> : null}

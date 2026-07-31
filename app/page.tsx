@@ -2,11 +2,9 @@ import Contact from "@/components/Contact";
 import FullBleedImageChapter from "@/components/FullBleedImageChapter";
 import Hero from "@/components/Hero";
 import Story from "@/components/Story";
-import { HomeHonour, SelectedResearch, SelectedResearchLog, ShortJourney } from "@/components/home/HomeSections";
-import { getAllLogs } from "@/lib/content";
+import { HomeHonour, HomePortalLinks, ShortJourney } from "@/components/home/HomeSections";
 
-export default async function Home() {
-  const logs = await getAllLogs();
+export default function Home() {
   const structuredData = { "@context": "https://schema.org", "@type": "Person", name: "Arawal Shukla", url: "https://arawal.vercel.app", affiliation: { "@type": "CollegeOrUniversity", name: "Vellore Institute of Technology, Chennai" }, sameAs: ["https://github.com/Arawal123", "https://www.linkedin.com/in/arawal-shukla-63a140216/"] };
   return (
     <>
@@ -22,29 +20,39 @@ export default async function Home() {
           align="center"
           objectPosition="50% 54%"
         />
-        <SelectedResearch />
-        <SelectedResearchLog logs={logs} />
-        <HomeHonour />
         <FullBleedImageChapter
-          id="experimental-discipline"
-          src="/images/unsplash-laboratory.jpg"
-          alt="A researcher working with samples in a laboratory."
-          eyebrow="Experimental discipline"
-          title={<>Every claim<br />earns its evidence.</>}
-          body="Photograph by Nathan Rimoux on Unsplash."
-          align="right"
-          objectPosition="50% 60%"
-        />
-        <FullBleedImageChapter
-          id="structure-before-spectacle"
-          src="/images/unsplash-architecture.jpg"
-          alt="Monochrome modern architecture shaped by a dramatic field of light."
-          eyebrow="Structure before spectacle"
-          title={<>Systems become<br />legible in light.</>}
-          body="Photograph by Cai Fang on Unsplash."
+          id="collaborative-work"
+          src="/images/home-collaboration.png"
+          alt="An overhead view of a collaborative engineering table with laptops and notebooks."
+          eyebrow="Work in motion"
+          title={<>Ideas become<br />systems together.</>}
           align="left"
-          objectPosition="50% 48%"
+          objectPosition="50% 52%"
+          variant="translucent"
         />
+        <FullBleedImageChapter
+          id="reading-before-building"
+          src="/images/home-library.png"
+          alt="A narrow library aisle framed by shelves and reading lights."
+          eyebrow="Reading before building"
+          title={<>Questions need<br />deeper shelves.</>}
+          align="right"
+          objectPosition="50% 46%"
+          variant="translucent"
+        />
+        <HomePortalLinks />
+        <FullBleedImageChapter
+          id="atmospheric-method"
+          src="/images/home-fog-unsplash.jpg"
+          alt="A forested mountain moving through morning fog."
+          eyebrow="Method in the mist"
+          title={<>Clarity is<br />earned slowly.</>}
+          body="Photograph by Verstappen Photography on Unsplash."
+          align="center"
+          objectPosition="50% 58%"
+          variant="translucent"
+        />
+        <HomeHonour />
         <FullBleedImageChapter
           id="the-journey"
           src="/images/landscape-bg.avif"

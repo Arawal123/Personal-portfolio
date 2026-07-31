@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import MotionReveal from "@/components/MotionReveal";
 import SrfpGallery from "@/components/honours/SrfpGallery";
 import type { ResearchLogEntry } from "@/lib/content";
@@ -86,6 +87,22 @@ export function HomeHonour() {
         </div>
       </MotionReveal>
       <SrfpGallery compact />
+    </section>
+  );
+}
+
+export function HomePortalLinks() {
+  return (
+    <section className="home-portals" aria-label="Explore the research">
+      <Image src="/images/home-mist.png" alt="Mist moving over a dense evergreen forest." fill sizes="100vw" />
+      <div className="home-portals__veil" aria-hidden="true" />
+      <div className="page-shell home-portals__inner">
+        <p className="eyebrow">Explore the evidence</p>
+        <nav aria-label="Research destinations">
+          <Link href="/research"><span>01</span><strong>Research work</strong><i>↗</i></Link>
+          <Link href="/log"><span>02</span><strong>Research log</strong><i>↗</i></Link>
+        </nav>
+      </div>
     </section>
   );
 }

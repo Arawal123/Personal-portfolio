@@ -4429,3 +4429,196 @@ body::before {
     font-size: 1.35rem;
   }
 }
+
+/* Surgical homepage image sequence */
+.full-bleed-chapter--translucent {
+  background: #f5f3ef;
+}
+
+.full-bleed-chapter--translucent .full-bleed-chapter__image {
+  opacity: 0.58;
+  filter: saturate(0.72) contrast(0.88);
+}
+
+.full-bleed-chapter--translucent .full-bleed-chapter__shade,
+.full-bleed-chapter--translucent.full-bleed-chapter--center .full-bleed-chapter__shade,
+.full-bleed-chapter--translucent.full-bleed-chapter--right .full-bleed-chapter__shade {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0.7));
+}
+
+.full-bleed-chapter--translucent .full-bleed-chapter__copy {
+  color: #171717;
+}
+
+.full-bleed-chapter--translucent .full-bleed-chapter__copy h2 {
+  text-shadow: 0 2px 28px rgba(255, 255, 255, 0.72);
+}
+
+.home-portals {
+  position: relative;
+  display: flex;
+  min-height: 100svh;
+  align-items: center;
+  overflow: hidden;
+  background: #eef0ed;
+  isolation: isolate;
+}
+
+.home-portals > img {
+  z-index: -2;
+  object-fit: cover;
+  opacity: 0.62;
+  filter: saturate(0.7) contrast(0.9);
+  transition: transform 1.4s var(--ease-soft);
+}
+
+.home-portals:hover > img {
+  transform: scale(1.025);
+}
+
+.home-portals__veil {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(110deg, rgba(248, 249, 247, 0.88), rgba(248, 249, 247, 0.28) 62%, rgba(248, 249, 247, 0.62));
+}
+
+.home-portals__inner {
+  padding-block: clamp(5rem, 12vw, 10rem);
+}
+
+.home-portals nav {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1px;
+  margin-top: clamp(2.5rem, 6vw, 5rem);
+  border: 1px solid rgba(23, 23, 23, 0.3);
+  background: rgba(23, 23, 23, 0.3);
+}
+
+.home-portals nav a {
+  position: relative;
+  display: grid;
+  min-height: clamp(15rem, 30vw, 25rem);
+  grid-template-columns: auto 1fr auto;
+  gap: 1rem;
+  align-items: end;
+  padding: clamp(1.5rem, 4vw, 4rem);
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.62);
+  backdrop-filter: blur(14px);
+  transition: background 420ms var(--ease-editorial), color 420ms var(--ease-editorial);
+}
+
+.home-portals nav a:hover {
+  background: rgba(23, 23, 23, 0.9);
+  color: #fff;
+}
+
+.home-portals nav span,
+.home-portals nav i {
+  font-size: 0.66rem;
+  font-style: normal;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+}
+
+.home-portals nav strong {
+  font-family: var(--font-serif), Didot, Georgia, serif;
+  font-size: clamp(2.5rem, 5vw, 5.7rem);
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  line-height: 0.9;
+}
+
+/* Compact fellowship collage */
+.srfp-collage {
+  display: grid;
+  max-width: 72rem;
+  grid-template-columns: minmax(0, 1fr) minmax(13rem, 0.34fr);
+  gap: clamp(1.5rem, 4vw, 4rem);
+  align-items: end;
+  padding-block: clamp(3rem, 7vw, 7rem);
+  background: #fff;
+}
+
+.srfp-collage__grid {
+  display: grid;
+  height: min(54vw, 40rem);
+  grid-template-columns: repeat(12, 1fr);
+  grid-template-rows: repeat(12, 1fr);
+  gap: 0.55rem;
+}
+
+.srfp-collage figure {
+  position: relative;
+  margin: 0;
+  overflow: hidden;
+  background: #f4f2ee;
+}
+
+.srfp-collage figure img {
+  object-fit: cover;
+}
+
+.srfp-collage__certificate { grid-area: 1 / 1 / 13 / 7; }
+.srfp-collage__marks { grid-area: 1 / 7 / 5 / 13; }
+.srfp-collage__marks img { object-fit: contain !important; }
+.srfp-collage__gate { grid-area: 5 / 7 / 9 / 13; }
+.srfp-collage__department { grid-area: 9 / 7 / 13 / 13; }
+
+.srfp-collage__caption {
+  border-top: 1px solid var(--foreground);
+  padding-top: 1rem;
+}
+
+.srfp-collage__caption span {
+  color: var(--accent);
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.srfp-collage__caption p {
+  margin-top: 1.2rem;
+  font-family: var(--font-serif), Didot, Georgia, serif;
+  font-size: clamp(1.3rem, 2vw, 2rem);
+  font-style: italic;
+  line-height: 1.4;
+}
+
+.home-honour .srfp-collage {
+  padding-top: 1rem;
+}
+
+/* Research log paper tone */
+.log-page {
+  background: #f1eee7;
+}
+
+.log-page .page-intro,
+.log-page .route-section {
+  background: transparent;
+}
+
+.log-page .log-name-search > div,
+.log-page .log-list__content,
+.log-page .log-pagination > a {
+  background: rgba(255, 255, 255, 0.34);
+}
+
+@media (max-width: 760px) {
+  .home-portals nav,
+  .srfp-collage {
+    grid-template-columns: 1fr;
+  }
+
+  .home-portals nav a {
+    min-height: 13rem;
+  }
+
+  .srfp-collage__grid {
+    height: 112vw;
+  }
+}
