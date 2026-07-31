@@ -1,0 +1,1331 @@
+VARA-PINN FULL RESEARCH LOG
+Reconstructed repository journal for research-log website use
+
+Repository: VARA-PINN-v3
+Project: Variable-Aware Regional Adaptive Control for Physics-Informed Neural Networks
+Primary researcher: Arawal Shukla
+Research supervisor recorded in the manuscript: Prof. Gopal Chandra Shit
+Reconstruction prepared: 31 July 2026
+
+===============================================================================
+HOW TO READ THIS LOG
+===============================================================================
+
+This is a retrospective research log reconstructed from the repository itself.
+The strongest date evidence is the Git history from 21 May to 29 June 2026.
+Later dates are inferred from manuscript, report, result, and submission-file
+timestamps through 30 July 2026. The repository does not preserve every private
+conversation, thought, reading session, or experiment launch time. Therefore:
+
+- "Recorded" means directly supported by a commit, file, table, or report.
+- "Reconstructed" means a conclusion drawn from the order and content of the
+  artifacts.
+- "Approximate" means the event clearly occurred in that phase, but its exact
+  day cannot be proven from the repository.
+- Personal motivation is written in first person for website use, but is kept
+  within what the code, paper, and final report actually support.
+- Reverted experiments are included because they were scientifically important;
+  a failed or unsafe path helped define the final method.
+
+Every dated entry is organized using the four requested categories:
+
+1. EXPERIMENT NOTES
+2. TECHNICAL ESSAY
+3. READING NOTES
+4. PROGRESS UPDATE
+
+The final sections summarize the architecture, bottlenecks, paper progression,
+and major scientific lessons in a form suitable for adapting into a website.
+
+===============================================================================
+ORIGIN OF THE IDEA - APPROXIMATELY EARLY TO MID MAY 2026
+===============================================================================
+
+EXPERIMENT NOTES
+
+The practical starting point was a Kovasznay-flow PINN notebook. Kovasznay flow
+was a useful first system because the exact steady Navier-Stokes solution made
+it possible to inspect velocity, pressure, vorticity, and residual errors over
+the whole domain. The central observation was that a single global loss could
+look satisfactory even while one physical quantity remained wrong in a small
+part of the domain. A pressure defect, velocity-component error, or vorticity
+error could be averaged away by regions that were already easy.
+
+The initial research question was therefore not simply, "How can a PINN be made
+to train faster?" It was closer to: "Can the training algorithm remember both
+what is failing and where it is failing, and spend its next unit of compute on
+that particular failure?"
+
+TECHNICAL ESSAY
+
+This question led naturally to a two-axis state representation. Most adaptive
+sampling methods preserve location but collapse variable identity into a single
+residual score. Most loss-balancing methods preserve objective identity but use
+one global weight over the domain. The emerging VARA idea was to preserve the
+joint coordinate:
+
+    physical channel x spatial region.
+
+In a multi-field flow problem, the channel might represent u, v, pressure,
+pressure gradient, vorticity, continuity, momentum, aggregate PDE residual, or
+boundary violation. The domain could be divided into patches. A diagnostic
+tensor would then score each channel-patch pair, allowing the training system
+to act on a specific weak pair rather than applying a uniform global change.
+
+The architectural intuition was a feedback-control loop around an ordinary
+PINN: observe the current field, diagnose a localized failure, propose a small
+training intervention, measure its effect, and retain or undo it. The neural
+network remained the field approximator; VARA would be an online controller of
+the training allocation rather than a replacement network architecture.
+
+READING NOTES
+
+The literature map later recorded in the report and paper suggests four bodies
+of work shaped the initial problem framing:
+
+- Foundational PINNs and automatic-differentiation residual training established
+  the base formulation and the appeal of learning from physics with sparse data.
+- Work on PINN pathologies emphasized gradient imbalance, stiffness, spectral
+  bias, and neural-tangent-kernel behavior, explaining why a low aggregate loss
+  does not imply uniformly accurate fields.
+- Residual adaptive refinement, importance sampling, self-adaptive attention,
+  gradient-enhanced PINNs, causal curricula, and global loss balancing showed
+  several ways to redirect training, but each retained only part of the state.
+- XPINNs, cPINNs, VPINNs, hp-VPINNs, and FBPINNs demonstrated the value of spatial
+  locality, while also clarifying that VARA should not be presented as a new
+  domain-decomposition architecture. VARA keeps one trial network and uses
+  regions for diagnosis and resource allocation.
+
+PROGRESS UPDATE
+
+The project hypothesis was formed: localized PINN failures should be treated as
+structured control signals rather than compressed into a scalar objective. The
+first milestone was to turn the notebook idea into a modular codebase capable
+of training, diagnosing, intervening, rolling back, logging, and evaluating.
+
+===============================================================================
+21 MAY 2026 - FIRST COMPLETE VARA-PINN V3 CODEBASE
+Recorded by commits 5fbc60e and 17bd6f7
+===============================================================================
+
+EXPERIMENT NOTES
+
+The Kovasznay prototype was converted into a full research repository. The
+initial commit added 104 files and roughly 5,600 lines: model definitions,
+Navier-Stokes residuals, loss functions, sampling modules, diagnostics, local
+controllers, constrained policy logic, trainers, evaluation, plots, tests,
+configs, experiment runners, and three notebooks. The first working full_vara
+path included training, diagnostic maps, patch scores, weak-region detection,
+local interventions, adaptive sampling, action logs, plots, checkpoints, and
+final metrics.
+
+The second commit refined control from a coarse controller step into
+per-intervention local constrained control. Each proposed action could be
+evaluated and accepted or rejected on its own, instead of treating a collection
+of changes as one opaque update.
+
+TECHNICAL ESSAY
+
+The V1 architecture separated concerns early:
+
+- src/models represented the coordinate network, including ordinary MLP,
+  multi-head, SIREN, and Fourier-feature options.
+- src/physics computed differentiable Navier-Stokes quantities and benchmark
+  solutions.
+- src/diagnostics converted predictions and residuals into channel-specific
+  spatial maps, normalized patch scores, and persistent weak regions.
+- src/controllers mapped weak variable-region pairs to actions such as local
+  velocity, pressure, pressure-gradient, vorticity, divergence, momentum, or
+  boundary emphasis.
+- src/sampling redistributed collocation effort.
+- src/training owned optimizer state, snapshots, checkpoints, intervention
+  execution, and logging.
+- src/evaluation and src/visualization kept scientific reporting separate from
+  the controller itself.
+
+The controller needed rollback from the beginning. A local action might improve
+its target while damaging another variable or the global physics objective.
+Snapshotting the control state and model trajectory made a proposed adaptation
+testable rather than irreversible.
+
+READING NOTES
+
+At this stage, the main conceptual distinction from RAR became explicit. RAR
+asks where the residual is large. VARA asks which physical channel is weak in
+which region, then chooses an action suited to that pair. The connection to
+multi-objective optimization also became clearer: each physical term has its
+own scale and gradient direction, so a local gain must be checked for spillover
+damage.
+
+PROGRESS UPDATE
+
+The idea was no longer only a notebook. A reproducible modular codebase existed,
+with tests for residuals, sampling, diagnostics, controller decisions, local
+losses, logging, and the analytical Kovasznay solution. The research direction
+had a concrete novelty boundary: variable-region control, not merely another
+global loss schedule or residual sampler.
+
+===============================================================================
+25 MAY 2026 - FIVE-SEED KOVASZNAY EVIDENCE AND BENCHMARK EXPANSION
+Recorded by commits 1fa1848 through b3f8762
+===============================================================================
+
+EXPERIMENT NOTES
+
+The first repeated experiment was consolidated into five-seed Kovasznay raw and
+summary CSVs. The later manuscript reports that VARA reduced the five-seed means
+across the analytical quantities by approximately 33-46 percent, including
+velocity components, pressure, vorticity, residual, and objective metrics. This
+was the first evidence that the controller effect was not a single lucky run.
+
+The benchmark surface was expanded with lightweight rectangular manufactured
+flows, boundary-condition stress tests, channel inflow/outflow, double-vortex
+flow, aspect-ratio sweeps, and lid-driven cavity support. Several metric bugs or
+ambiguities appeared immediately. Relative error is ill-defined when a
+reference field is identically or nearly zero. Rectangular reference metrics
+also needed correction. Guardrails were added so invalid denominators or absent
+reference channels could not silently create persuasive-looking numbers.
+
+Ghia et al. centerline data were wired into the lid-driven-cavity evaluator.
+An early profile-aware cavity control path was also attempted.
+
+TECHNICAL ESSAY
+
+This phase exposed the difference between an analytical benchmark and a
+reference-backed engineering benchmark. In Kovasznay flow, the exact field can
+support full-field relative errors. In the lid-driven cavity, Ghia profiles are
+sparse centerline evaluation data rather than a full training field. Treating
+them as interchangeable would blur the scientific claim.
+
+Metric robustness became part of the method, not just reporting polish. A zero
+reference norm must lead to a guarded alternative such as absolute RMSE, MAE,
+or an explicitly unavailable relative error. Similarly, a controller should
+not gain access to a test reference simply because the evaluator already knows
+it. This separation later became a hard V2 invariant.
+
+READING NOTES
+
+The cavity work drew on the classical Ghia et al. benchmark for centerline
+velocity profiles and on later cavity literature for vortex topology and
+higher-Reynolds interpretation. The reading lesson was methodological: a known
+benchmark profile is valuable for evaluation, but using it inside adaptation
+would turn a physics-informed training claim into reference-guided tuning.
+
+The rectangular tests also reinforced the importance of manufactured solutions.
+They allow exact forcing, boundary conditions, and reference fields to be
+written down, which is ideal for debugging whether an apparent controller gain
+is real or an artifact of metric construction.
+
+PROGRESS UPDATE
+
+Kovasznay supplied the first multi-seed success. The repository began moving
+from a single demonstration to a professor-facing benchmark suite. At the same
+time, the work uncovered a major future constraint: controller inputs, training
+signals, and final evaluation references had to be explicitly separated.
+
+===============================================================================
+26 MAY 2026 - REFERENCE-FREE CAVITY CONTROL AND THE FIRST MAJOR REVERT
+Recorded by commits ee25fe3 through 63babb0
+===============================================================================
+
+EXPERIMENT NOTES
+
+The profile-aware cavity controller was corrected so the Ghia reference stayed
+evaluation-only. A residual-only cavity control path was strengthened. A
+streamfunction cavity formulation was then implemented and reverted on the same
+day. The code history does not record a prose explanation for the revert, but
+the later documentation makes the likely scientific reason clear: changing the
+physics parameterization changes derivative order, cost, and numerical
+behavior, so it cannot be mixed invisibly into a controller comparison.
+
+Cavity-safe acceptance logic was improved after these trials. The controller
+needed stronger checks that an intervention did not buy a local improvement by
+damaging overall flow consistency.
+
+TECHNICAL ESSAY
+
+This was the first clear encounter with reference leakage. Ghia profiles were
+useful for answering, "Did the learned centerline match a trusted benchmark?"
+They were not acceptable for answering, "Should the controller take this next
+action?" The controller had to make decisions from quantities available during
+training: PDE, continuity, momentum, boundary, or permitted sparse-data losses.
+
+The streamfunction experiment raised another fairness issue. In two dimensions,
+u = psi_y and v = -psi_x enforce incompressibility by construction, which is
+attractive for cavity flow. However, Navier-Stokes residuals then require higher
+derivatives of psi. Better results could come from the formulation rather than
+from VARA. The eventual design kept shared physics formulations as separately
+reported overlays or ablations, applied equally to every method.
+
+READING NOTES
+
+The relevant hard-constraint literature showed that trial functions can encode
+boundary or divergence conditions exactly. The NSFnets/streamfunction line of
+work motivated hard incompressibility, while exact boundary-construction work
+motivated output transforms. The key note was not that one formulation is
+always superior, but that architecture/formulation gains must be distinguished
+from controller gains.
+
+PROGRESS UPDATE
+
+The project gained an important negative result: a technically appealing
+formulation was not automatically acceptable evidence. The experimental
+protocol became stricter: reference data for evaluation only, controller
+decisions based on reference-free diagnostics, and formulation changes isolated
+from the core VARA claim.
+
+===============================================================================
+29 MAY 2026 - PATCH-AWARE CAVITY CONTROL AND OPTIMIZER-SCHEDULE CAUTION
+Recorded by commits 0e24545, d7639f1, 99a8f77, 9176489, and bdc97fb
+===============================================================================
+
+EXPERIMENT NOTES
+
+A cavity patch-aware local controller was added and merged. This focused the
+adaptation on spatially localized defects such as the lid band, corners, and
+interior recirculation regions rather than treating the square cavity as one
+uniform domain.
+
+An Adam-to-L-BFGS optimizer schedule was added, then reverted within minutes.
+The short lifetime of this change is informative: L-BFGS can improve final PINN
+fits, but line searches use a variable number of closure evaluations. That
+makes exact fixed-step or equal-collocation accounting difficult.
+
+TECHNICAL ESSAY
+
+The cavity is geometrically simple but numerically hostile. The top wall moves,
+the other walls do not, and the idealized top corners contain discontinuous
+boundary data. A regional controller therefore needs to distinguish genuine
+interior flow defects from corner singularity behavior. Patch-aware scores made
+that separation possible, but also increased the risk of overreacting to a
+small pathological zone.
+
+The optimizer revert established a fairness principle used later: if the claim
+is about a controller, compared methods must share the same optimizer schedule
+and effective budget. A final optimizer polish can be studied separately, but
+it should not be allowed to obscure where the improvement originated.
+
+READING NOTES
+
+The cavity benchmark literature emphasizes centerline profiles, vortex centers,
+and flow topology rather than one aggregate error alone. Optimization studies
+in PINNs also show that Adam and L-BFGS play different roles. The resulting note
+was to report optimizer-stage effects explicitly and disable final repair in
+strict equal-compute studies.
+
+PROGRESS UPDATE
+
+The local controller became more geometry-aware. The project also learned to
+treat optimizer choice as part of compute accounting rather than an innocent
+implementation detail.
+
+===============================================================================
+3-4 JUNE 2026 - GUARDED FINAL REPAIR AND RAR BASELINE
+Recorded by commits 66d8622 through 9f92e10
+===============================================================================
+
+EXPERIMENT NOTES
+
+A guarded final physics-repair phase was added to recover physics consistency
+after adaptive training. A separate collateral-damage guard was tried and then
+reverted, indicating that the first form either duplicated safeguards or did
+not behave reliably enough to retain. On 4 June, a residual-adaptive-refinement
+(RAR) ablation baseline was added.
+
+TECHNICAL ESSAY
+
+Adaptive allocation can optimize reconstruction while leaving a residual or
+boundary term slightly worse. A final physics repair is a plausible remedy, but
+it creates a second intervention whose cost and side effects must also be
+guarded. The scientifically safe design is to compare raw, unweighted metrics
+before and after repair, restore the previous checkpoint if a protected metric
+degrades beyond tolerance, and exclude the repair from exact equal-step studies
+unless every method receives the same phase.
+
+RAR was the necessary baseline because it isolates the question: is the gain
+just from moving collocation points toward large residuals, or does retaining
+variable identity, regional persistence, action type, and rollback add value?
+
+READING NOTES
+
+Residual-based adaptive refinement is one of the closest precedents to VARA.
+Its strength is spatial targeting; its limitation for this research question is
+that a scalar residual does not preserve which physical field or objective is
+failing. This helped define mechanism ablations: sampling only, local loss only,
+regional but no variable awareness, unguarded control, and full VARA.
+
+PROGRESS UPDATE
+
+The repository now had both a post-training safeguard and a direct adaptive-
+sampling comparator. The project was transitioning from "Does VARA work?" to
+"Which part works, under what compute definition, and at what cost?"
+
+===============================================================================
+6 JUNE 2026 - REYNOLDS CONTINUATION, FULL-FIELD REFERENCES, AND FAIRNESS STUDIES
+Recorded by commits d91f1a1 through 7e93b72
+===============================================================================
+
+EXPERIMENT NOTES
+
+A method-isolated Reynolds-continuation workflow was created for the cavity.
+Full-field cavity comparison artifacts were added from external CFD sources,
+with post-hoc evaluation kept separate from training. Publication-oriented
+fairness studies were added: same schedule, same model steps, same collocation
+evaluations, and same wall-clock budget. Modern baselines included vanilla,
+RAR, self-adaptive attention, gradient balancing, and gradient-enhanced PINNs.
+
+TECHNICAL ESSAY
+
+Continuation addressed a practical cavity bottleneck: jumping directly to a
+high Reynolds number can destabilize training or produce an unphysical flow
+topology. A method-specific chain can warm-start Re=150 from Re=100, then move
+through increasing Reynolds numbers. To keep the comparison legitimate, each
+method must have its own chain, optimizer moments must be reset at a new stage,
+and any previous-Re replay must be fixed, seeded, reference-free, and identical
+across methods.
+
+Full-field CFD data solved an evaluation limitation. Ghia profiles can verify
+selected centerlines, but they cannot provide whole-field L2 error or spatial
+error maps. The dense CFD field was therefore valuable post hoc. It remained
+forbidden as a hidden controller signal except in explicitly labeled sparse-CFD
+reconstruction experiments.
+
+Fairness required more than equal epochs. VARA performs diagnostics, candidate
+ranking, probes, and sometimes rollback. Equal model updates, equal collocation
+evaluations, and equal wall time answer different questions. The repository
+began logging these budgets separately instead of claiming one universal notion
+of equal compute.
+
+READING NOTES
+
+The baseline survey expanded to self-adaptive pointwise weights, gradient-based
+global balancing, gradient-enhanced residual constraints, residual attention,
+ReLoBRaLo, and causal approaches. Each baseline represented a distinct kind of
+adaptivity. The important comparison rule was to preserve its independent
+mechanism rather than implement all baselines as superficial configuration
+variants of VARA.
+
+PROGRESS UPDATE
+
+The research moved toward publication-grade protocol design. The experiment
+suite could now separate controller gains, continuation gains, reference-based
+evaluation, and compute-budget effects.
+
+===============================================================================
+7 JUNE 2026 - GENERALIZED VARA CONTROLLER V2
+Recorded by commits ad46cf9 through f2cb470
+===============================================================================
+
+EXPERIMENT NOTES
+
+VARA V2 was introduced as an opt-in controller without changing V1 configs or
+legacy runs. During the same day, cavity continuation diagnostics and safeguards
+were repaired repeatedly, reliable overlay configs were accepted, topology
+validation was added, and a strict Re=100 sanity gate was implemented.
+
+The frozen V2 protocol used a neutral warm-up followed by fixed control blocks.
+The documentation records 100 neutral steps and six 50-step blocks by default,
+with 10 probe steps included inside each block budget.
+
+TECHNICAL ESSAY
+
+V2 formalized the method as a matched counterfactual controller:
+
+1. Diagnose reference-free channel-by-patch severity.
+2. Track persistence and trend, rather than responding to one noisy map.
+3. Propose bounded sampling, local-loss, or joint actions.
+4. Estimate target and guard gradient compatibility and prefilter conflicts.
+5. Snapshot model, optimizer, controller allocation, sampler, and random state.
+6. Run a neutral probe and an action probe from matched initial state.
+7. Accept only if the action beats the neutral trajectory on the target while
+   protected metrics remain within Pareto tolerances.
+8. Commit the best safe action, or restore the neutral trajectory and shrink
+   the trust radius.
+
+Sampling probability mass was conserved. Patch-loss multipliers were normalized
+to conserve configured loss mass. Bounds enforced minimum uniform sampling,
+maximum patch mass, and multiplier ranges. Action memory recorded effectiveness,
+allowing repeated good actions to rank higher and harmful ones to be damped.
+
+The controller source also encoded a reference firewall. Names associated with
+Ghia, CFD, test error, full-field error, relative L2, topology, or benchmark
+scores were forbidden as controller inputs. Allowed guards were training-time
+PDE, continuity, momentum, boundary, sparse-data, and other explicitly
+reference-free diagnostics.
+
+READING NOTES
+
+Trust-region optimization and safe control influenced the V2 design. A proposed
+adaptation should be small, measured, expanded after reliable success, and
+shrunk after failure. The counterfactual probe resembles an online A/B test from
+an identical checkpoint: ordinary Adam progress is factored out, so the action
+must beat what would have happened without it.
+
+The topology gate reflected cavity benchmark practice. A low scalar residual is
+not enough if the primary vortex is reversed, misplaced, or replaced by a
+spurious bubble. Reference-free topology and speed checks became prerequisites
+for treating a run as physical evidence.
+
+PROGRESS UPDATE
+
+This was the principal architecture milestone. V1 established localized
+intervention; V2 made the intervention budget-neutral, counterfactual, guarded,
+auditable, and PDE-independent. The strict Re=100 gate prevented higher-Re
+continuation from building on a physically invalid first stage.
+
+===============================================================================
+8 JUNE 2026 - HARD-BOUNDARY STREAMFUNCTION FORMULATION
+Recorded by commits b1525c8 and 4fb1581
+===============================================================================
+
+EXPERIMENT NOTES
+
+A hard-boundary streamfunction-pressure cavity formulation was introduced and
+then stabilized. This was retained as a shared physics module, not as a hidden
+VARA-only improvement.
+
+TECHNICAL ESSAY
+
+The earlier direct-velocity hard-boundary wrapper could satisfy wall velocity
+while still allowing large interior divergence. A streamfunction-pressure
+output enforces u = psi_y and v = -psi_x, making continuity exact up to
+autodifferentiation and floating-point behavior. A boundary-admissible ansatz
+regularized the lid corners and encoded the wall conditions.
+
+This came at a real cost: the momentum residual now differentiates velocities
+that are already derivatives of psi, requiring third-order derivatives of the
+network. Runtime and memory were therefore materially different. The final
+protocol required this formulation to be reported separately and applied to all
+compared methods in a formulation study.
+
+READING NOTES
+
+Hard-constraint PINN research supports embedding known boundary structure in
+the trial function. Streamfunction formulations support exact incompressibility
+in two dimensions. The reading caution was that exact enforcement of one law
+can increase derivative stiffness or make another objective harder; a stronger
+inductive bias is not free.
+
+PROGRESS UPDATE
+
+The repository now separated three layers cleanly: core controller, optional
+shared physics formulation, and continuation. This separation became central
+to the paper's novelty and fairness claims.
+
+===============================================================================
+11 JUNE 2026 - NEAR-WALL REPAIR AND LOW-REYNOLDS STABILIZATION
+Recorded by commits 3653e16 and 38b0d49
+===============================================================================
+
+EXPERIMENT NOTES
+
+Near-wall cavity repair was integrated with VARA V2. Re=100 speed and topology
+stabilizers were tuned. The goal was not only to reduce residuals but to prevent
+unphysical flow speed, bad primary-vortex orientation, and near-lid failures.
+
+TECHNICAL ESSAY
+
+The cavity bottleneck concentrated near the moving lid and corners. Uniform
+training under-resolved this region; aggressive local repair could overfit the
+lid band and create an interior correction bubble. The solution was a guarded
+near-wall phase with bounded action size and explicit topology, speed,
+continuity, and boundary checks.
+
+A key lesson was that "repair" cannot mean minimizing the same weighted loss
+used during training. Adaptive weights can make the weighted objective look
+better while raw physics worsens. The reliable gates therefore emphasized
+unweighted, reference-free diagnostics.
+
+READING NOTES
+
+Classical cavity solutions make the physical flow structure visually intuitive:
+one expects a correctly oriented dominant vortex with Reynolds-dependent
+secondary structures. This supported using flow orientation and vortex sanity
+as qualitative-quantitative gates alongside residual norms.
+
+PROGRESS UPDATE
+
+The low-Re base stage became more trustworthy. Reliable continuation was being
+treated as a chain of validated physical states rather than a sequence of
+checkpoints that merely finished training.
+
+===============================================================================
+13 JUNE 2026 - CAVITY FORMULATION CRISIS AND REBALANCING
+Recorded by commits ac58efd through 1c2739a
+===============================================================================
+
+EXPERIMENT NOTES
+
+This was an intensive cavity-debugging day. The work included Reynolds-aware
+solver defaults, near-wall learning fixes, reliable checkpoint restoration,
+low-Re balance, suppression of a correction-bubble mode, stronger flow-
+orientation guards, and rebalancing toward raw physics.
+
+A canonical soft-boundary velocity-pressure (UVP) baseline was then added.
+Continuity and boundary enforcement were tightened; wall objectives were
+targeted; and the boundary objective was made Pareto-safe.
+
+TECHNICAL ESSAY
+
+The sequence reveals the main cavity failure modes:
+
+- Checkpoint regression: the final state could be worse than the best observed
+  state unless best-checkpoint restoration was verified.
+- Bubble mode: a local correction near the lid could create an artificial
+  recirculation structure while improving a narrow objective.
+- Orientation failure: a scalar loss could be small while flow direction was
+  qualitatively wrong.
+- Objective masking: normalized or adaptively weighted training losses could
+  hide deterioration in raw PDE, continuity, or boundary terms.
+- Formulation confounding: hard-boundary and streamfunction models could make a
+  controller look stronger unless a canonical soft-BC UVP baseline was retained.
+
+The response was multi-layered: use raw reference-free gates, restore the best
+reliable checkpoint, cap local corrections, include orientation and topology
+checks, and construct a baseline whose formulation is familiar and reproducible.
+
+READING NOTES
+
+This phase reinforced the multi-objective interpretation of PINN training. A
+boundary term, continuity residual, momentum residual, sparse-data fit, and
+topology indicator need not improve together. Pareto safety is therefore more
+appropriate than optimizing a single weighted sum and calling it universally
+better.
+
+PROGRESS UPDATE
+
+The cavity solver became less fragile and the experimental language became more
+honest. A run would no longer count as successful merely because it converged.
+It had to pass raw-physics, topology, speed, boundary, and checkpoint gates.
+
+===============================================================================
+15 JUNE 2026 - SPARSE CFD RECONSTRUCTION AND A LONG DEBUGGING CYCLE
+Recorded by commits ab238d0 through 1994831
+===============================================================================
+
+EXPERIMENT NOTES
+
+The lid-band momentum coupling was fixed. A lifted UVP formulation was added for
+Re=100, followed by an attempted divergence-compatible velocity lift that was
+reverted. Sparse CFD supervision was introduced for cavity reconstruction,
+using a restricted observation pool rather than the dense evaluation field.
+
+An opt-in sparse-polish phase was developed. Continuity was tightened, VARA
+resampling core counts were fixed, and non-regression/Pareto safety was added.
+A gate-rescue mechanism was implemented then reverted. A curriculum-controlled
+sparse polish was retained. CFD-reference resolution for continuation was tried
+and reverted. Sparse-loss wiring for adaptive baselines was fixed, reverted,
+and then rebuilt safely.
+
+TECHNICAL ESSAY
+
+Sparse reconstruction was one of the hardest integration points because it
+combined four competing requirements:
+
+1. Improve the measured velocity field from only a small observation fraction.
+2. Preserve continuity, momentum, boundary conditions, and flow topology.
+3. Give every baseline access to exactly the same sparse observations.
+4. Prevent the dense CFD evaluation field from leaking into control decisions.
+
+The repeated reverts show why loss wiring mattered. An adaptive baseline might
+construct its loss dictionary differently from vanilla or VARA. Adding sparse
+polish at the wrong layer could omit the term, apply it twice, change only one
+method's gradient path, or count a different number of collocation evaluations.
+The safe construction centralized the sparse term, kept it opt-in, and tested
+disabled behavior for legacy equivalence.
+
+The gate-rescue revert is another useful lesson. A mechanism that tries to save
+a nearly rejected action can quietly weaken the meaning of the guard. The final
+preference was conservative: curriculum and bounded Pareto tolerances, not a
+special exception that turns failure into acceptance.
+
+READING NOTES
+
+Sparse flow reconstruction work, including hidden-fluid-mechanics and sparse
+PIV/PTV assimilation, clarified the application setting. Physics provides a
+powerful prior when observations are limited, but identifiability and residual
+tradeoffs remain. The paper therefore framed VARA as reconstruction-first in
+the cavity rather than claiming exact incompressibility from a soft UVP model.
+
+PROGRESS UPDATE
+
+Sparse CFD reconstruction became a first-class experiment. The debugging cycle
+also hardened the scientific software: all methods shared the same data pool,
+adaptive baselines received correct losses, and rejected rescue shortcuts were
+removed.
+
+===============================================================================
+16 JUNE 2026 - NO-VARIABLE-AWARENESS ABLATION
+Recorded by commit eabd2f8
+===============================================================================
+
+EXPERIMENT NOTES
+
+A V2 ablation removed variable identity while retaining regional adaptation.
+This tested whether the joint variable-region representation added value beyond
+regional control alone.
+
+The final cavity analysis found that full VARA won 22 of 39 selected quantities
+against the no-variable controller, with an average improvement of 1.6 percent.
+The gap was smaller than the gap against vanilla, implying that regional guarded
+allocation explained most of the effect while variable identity added a smaller
+multi-field benefit.
+
+TECHNICAL ESSAY
+
+This ablation refined the novelty claim. It would have been tempting to attribute
+all gains to variable awareness. The evidence did not support such a broad
+statement. On a scalar PDE such as Allen-Cahn, removing variable awareness is
+structurally inactive because there is only one output channel; the repository
+correctly preserved the numerically identical result instead of forcing a
+difference. In multi-field cavity flow, variable identity had measurable but
+secondary value.
+
+READING NOTES
+
+Ablation design should remove exactly one mechanism while holding architecture,
+data, optimizer, seed, and budget fixed. Otherwise an apparent mechanism result
+is only another method comparison. This principle guided the later sampling-
+only, local-loss-only, no-guard, and no-variable experiments.
+
+PROGRESS UPDATE
+
+The project obtained a more precise explanation: regional allocation was the
+dominant mechanism; variable identity mattered most when multiple physical
+fields could compete.
+
+===============================================================================
+27-28 JUNE 2026 - TAYLOR-GREEN REPAIR AND PDE GENERALIZATION
+Recorded by commits 63598d1 through 8ed8755
+===============================================================================
+
+EXPERIMENT NOTES
+
+The isolated Taylor-Green VARA V2 wiring was repaired and evaluation was
+optimized. A matched vanilla comparison and stress-sweep configs were added for
+Re=100, 500, and 1000 at multiple step, sample, and batch budgets.
+
+An isolated PDE-generalization suite was then added with manufactured 2D
+Burgers, Allen-Cahn, and advection-diffusion benchmarks. These trainers,
+diagnostics, residuals, plots, and summaries were separated from the cavity
+implementation so the same controller logic could be tested without relying on
+Navier-Stokes-specific plumbing.
+
+TECHNICAL ESSAY
+
+Taylor-Green exposed the difficulty of extending a steady-flow controller to a
+transient vortex decay problem. Space-time sampling, initial conditions, and
+time-dependent residuals must be handled consistently. "Isolated wiring" was
+important: legacy cavity assumptions, metric names, or reference access could
+not be allowed to enter the transient controller.
+
+The manufactured PDE suite was a stronger generalization test. Exact fields and
+forcing terms were defined analytically, but the controller used only permitted
+training signals. Patches extended through space-time, enabling the controller
+to follow a moving Allen-Cahn interface or transported advection-diffusion layer.
+
+READING NOTES
+
+Allen-Cahn was selected as an interface-dominated reaction-diffusion equation;
+advection-diffusion represented a transported localized layer; Burgers provided
+nonlinear transport. Causal PINN literature was relevant because transient
+errors can propagate from early time, although VARA's mechanism remained
+adaptive space-time patch selection rather than a fixed causal schedule.
+
+PROGRESS UPDATE
+
+The controller was no longer only a Navier-Stokes method. The software and
+experimental design now supported a cross-PDE claim, with strict isolation tests
+for residuals, reproducibility, and controller inputs.
+
+===============================================================================
+29 JUNE 2026 - CAHN-HILLIARD STRESS TEST AND END OF TRACKED DEVELOPMENT
+Recorded by commits 9279596 through f14e1d2
+===============================================================================
+
+EXPERIMENT NOTES
+
+An independent split-form Cahn-Hilliard suite was added. The phase field was
+prioritized, Pareto guards were added, and acceptance was then relaxed safely.
+The presence of smoke, residual, reproducibility, isolation, u-first-policy, and
+Pareto-policy tests shows that this was treated as a serious controller stress
+test rather than a configuration rename.
+
+This is the last date represented in the current Git history. Later work exists
+as uncommitted paper, report, result, and submission artifacts.
+
+TECHNICAL ESSAY
+
+Cahn-Hilliard is a difficult high-order phase-field problem. A split form
+introduces a chemical-potential field so fourth-order dynamics can be represented
+through coupled lower-order residuals. That creates a new multi-objective issue:
+improving the auxiliary chemical potential is not necessarily more important
+than reconstructing the primary phase field. The controller was therefore made
+"u first," with support-only or capped influence from the auxiliary field.
+
+The Pareto acceptance threshold initially appears to have been too strict for
+the noisy coupled problem. The final commit relaxed it safely rather than
+removing the guard. This is a recurring design pattern: preserve the invariant,
+adjust the tolerance based on noise and scale, and retain explicit tests.
+
+READING NOTES
+
+Phase-field literature emphasizes sharp diffuse interfaces, stiffness, mass
+behavior, and the importance of resolving the primary order parameter. The
+lesson for a general controller was that variable awareness must also encode
+semantic priority: not every output field is equally important merely because
+it appears in the network.
+
+PROGRESS UPDATE
+
+By the end of tracked code development, the repository contained steady and
+transient flows, manufactured scalar PDEs, and a coupled phase-field system.
+The scientific focus then shifted from adding mechanisms to consolidating
+evidence and writing the paper.
+
+===============================================================================
+29-30 JUNE 2026 - FIRST COMPLETE EAAI MANUSCRIPT AND STATISTICAL CONSOLIDATION
+Approximate dates reconstructed from paper artifacts
+===============================================================================
+
+EXPERIMENT NOTES
+
+Processed datasets and scripts were assembled for the paper: Kovasznay five-
+seed summaries, cavity Re=100 five-seed metrics, Reynolds continuation,
+controller sensitivity, runtime overhead, variable-awareness ablation,
+Allen-Cahn and advection-diffusion results, and a Reynolds stress-test trace.
+
+For Allen-Cahn, 30 run summaries were parsed across vanilla, full VARA, local-
+loss-only, no-guard, no-variable-awareness, and sampling-only variants. Six key
+metrics were evaluated with paired wins, 10,000 paired bootstrap resamples, and
+exact paired Wilcoxon signed-rank summaries. With only five nonzero pairs, the
+smallest possible two-sided exact p-value was 0.0625, so the paper correctly
+treated these tests as descriptive rather than definitive.
+
+TECHNICAL ESSAY
+
+The manuscript reframed the system from an assortment of adaptive tricks into
+one closed-loop learning-control method. The method section formalized the
+diagnostic tensor, candidates, gradient influence, conserved sampling and loss
+mass, matched probes, Pareto guards, rollback, trust radius, and compute
+accounting.
+
+The statistical workflow guarded against two common research-log errors. First,
+it used paired seed comparisons instead of comparing only group means. Second,
+it did not hide structural ties: full VARA and no-variable-awareness were
+identical for Allen-Cahn because the problem has a single scalar output.
+
+READING NOTES
+
+The related-work section expanded to 48 cited bibliography entries across PINN
+foundations, optimization pathologies, domain decomposition, adaptive sampling,
+causal curricula, loss balancing, hard constraints, sparse flow reconstruction,
+and operator learning. Operator methods such as DeepONet and FNO were positioned
+as adjacent rather than direct same-budget baselines because they learn across
+distributions of PDE instances rather than solving one coordinate-network
+instance.
+
+PROGRESS UPDATE
+
+A complete Elsevier/EAAI-oriented manuscript package existed. The claim was
+narrowed to what the artifacts supported: improved reconstruction and localized
+error correction under the reported protocols, not universal improvement of
+every residual in every run.
+
+===============================================================================
+30 JUNE - 2 JULY 2026 - SUBMISSION POLISH, INTEGRITY REVIEW, AND SURGICAL EDITS
+Approximate dates reconstructed from manuscript changelogs and audits
+===============================================================================
+
+EXPERIMENT NOTES
+
+No new headline experiment was substituted for the existing evidence. Instead,
+result tables and figures were regenerated from processed artifacts, including
+Allen-Cahn mechanism tables, bootstrap intervals, cavity sensitivity, transient
+field comparisons, and Reynolds-stress plots. Source-level audits checked that
+figures and tables were cited and that bibliography entries were complete.
+
+TECHNICAL ESSAY
+
+The paper was converted to Elsevier's single-column elsarticle format. The title,
+abstract, introduction, discussion, limitations, and conclusion were rewritten
+around guarded variable-regional control. A vector workflow figure explained
+diagnosis, gradient screening, matched neutral/action probes, acceptance, and
+rollback. Method naming was harmonized to VARA-PINN.
+
+The integrity pass rephrased high-similarity or formulaic prose while preserving
+scientific meaning and numerical values. It also added point-of-use citations,
+checked Unicode/homoglyph issues, and explicitly stated that editing could not
+guarantee a particular similarity or AI-detection score.
+
+READING NOTES
+
+This phase emphasized scholarly positioning. VARA was compared conceptually by
+the information each method retains: location, variable identity, temporal
+order, or trial-space decomposition. Citations were moved closer to the claims
+they supported. The reading lesson was that a literature review should define
+the novelty boundary, not simply list neighboring methods.
+
+PROGRESS UPDATE
+
+The final audit recorded 19 tables, 12 figures, 48 bibliography entries, all 48
+cited, no uncited floats, no missing bibliography entries, and no bad rendered
+labels. Numerical results were not changed during final layout cleanup.
+
+===============================================================================
+3 JULY 2026 - SRFP EIGHT-WEEK FINAL REPORT
+Approximate date reconstructed from report files
+===============================================================================
+
+EXPERIMENT NOTES
+
+The experiments were reorganized into an eight-week research narrative:
+
+Week 1: literature and failure analysis.
+Week 2: baseline reproduction.
+Week 3: variable-region diagnostics and controller design.
+Week 4: gradient screening, matched probes, rollback, and trust radius.
+Week 5: Kovasznay and sparse cavity repeated-seed experiments.
+Week 6: Allen-Cahn and advection-diffusion transient experiments.
+Week 7: ablation, sensitivity, baseline audit, bootstrap, and Wilcoxon summaries.
+Week 8: Reynolds stress test, figures, reproducibility audit, and report.
+
+This schedule is a retrospective project summary rather than a Git-exact weekly
+calendar, but it captures the intended research progression.
+
+TECHNICAL ESSAY
+
+The report articulated four research questions:
+
+1. Can localized PINN failure be diagnosed without dense reference access by
+   physical variable and region?
+2. Can sampling and weighting be changed without increasing the collocation or
+   supervision budget?
+3. Can matched probes and rollback prevent a locally helpful action from
+   damaging other objectives?
+4. Can the same controller transfer across steady flow, sparse reconstruction,
+   reaction-diffusion, and transport?
+
+These questions became the clearest high-level description of the project.
+
+READING NOTES
+
+The final report connected the technical work to sparse sensing, inverse
+problems, and engineering AI. It also retained operator learning as a future
+direction: VARA could potentially act as an inner-loop residual/data allocator
+inside a learned operator, but the current evidence concerned instance-wise
+coordinate networks.
+
+PROGRESS UPDATE
+
+The eight-week fellowship deliverable was completed with a self-contained
+technical report, figures, tables, bibliography, official cover, conclusions,
+limitations, and acknowledgements to the fellowship academies and supervisor.
+
+===============================================================================
+5-12 JULY 2026 - LIVE PREVIEW, RESULT RECHECKS, AND SUBMISSION PACKAGING
+Approximate dates reconstructed from file timestamps
+===============================================================================
+
+EXPERIMENT NOTES
+
+The live-preview manuscript gathered the final repeated evidence:
+
+- Kovasznay: five-seed reductions of roughly 33-46 percent.
+- Re=100 cavity with 2 percent sparse CFD: 9.1 percent lower full-field velocity
+  L2 and 26.2 percent lower sparse-velocity MSE.
+- Cavity continuation at Re=100, 400, and 1000: 9/9 sparse-velocity-MSE wins and
+  8/9 full-velocity-L2 wins.
+- Allen-Cahn: 29/35 metric-pair wins and 35.1 percent mean normalized reduction.
+- Advection-diffusion: 35/35 wins and 58.6 percent mean normalized reduction.
+- Sensitivity: moderate one-factor perturbations changed the nominal cavity
+  score modestly; the largest reported mean increase was 1.7 percent.
+- Single-seed Reynolds stress trace from Re=100 to 10,000: VARA had the smaller
+  reference-free aggregate at 14/15 levels, averaging a 12.7 percent reduction.
+  The Re=5000 reversal, where VARA was 13.8 percent worse, was retained rather
+  than removed.
+
+The Kovasznay CSVs were updated on 12 July, suggesting a final reconciliation of
+the analytical benchmark numbers with the manuscript tables.
+
+TECHNICAL ESSAY
+
+The paper explicitly discussed the main tradeoff. In the Re=100 cavity study,
+mean continuity residual moved from 0.0214 to 0.0220, about 2.7 percent worse,
+while full velocity error improved by 9.1 percent and sparse velocity MSE by
+26.2 percent. In continuation, continuity changed by about 5.1 percent while
+full and sparse velocity errors improved by 7.5 and 19.3 percent. This was
+reported as a reconstruction-oriented allocation tradeoff in a soft UVP model,
+not hidden behind the aggregate score.
+
+Runtime was also scoped carefully. Under the matched cavity schedules, VARA was
+approximately 2.6-4.9 percent faster in the reported settings, but the paper did
+not claim a general speed guarantee because diagnostics and probes add work. The
+transient raw runs were noted as approximately 9 percent slower.
+
+READING NOTES
+
+The final literature synthesis supported a restrained conclusion: safe local
+control can improve reconstruction when error has a variable or spatial
+signature, but hard-incompressibility outputs, larger seed sets, joint
+sensitivity designs, inverse problems, three-dimensional cases, and high-
+fidelity high-Re references remain open work.
+
+PROGRESS UPDATE
+
+By 12 July, the repository contained anonymized manuscript, title page, cover
+letter, supplementary material, LaTeX source archives, an anonymized project
+archive, verification renders, extracted text checks, and source-archive
+compile tests. The package was structured for EAAI upload rather than only local
+compilation.
+
+===============================================================================
+13 JULY 2026 - DECLARATIONS AND SUBMISSION COMPLETENESS
+Approximate date reconstructed from submission artifacts
+===============================================================================
+
+EXPERIMENT NOTES
+
+No new scientific result was added. A declaration artifact was prepared and
+compiled as part of the submission set.
+
+TECHNICAL ESSAY
+
+The manuscript included CRediT roles, competing-interest, funding, data/code
+availability, acknowledgements, and an AI-assistance declaration. The recorded
+authorship contribution assigned Arawal Shukla conceptualization, methodology,
+software, validation, formal analysis, investigation, data curation, original
+drafting, review/editing, and visualization; Gopal Chandra Shit was recorded for
+supervision.
+
+The AI-assistance statement acknowledged programming, debugging, editing, and
+organization support while assigning responsibility for verification and final
+content to the authors. This matched the repository's audit-heavy workflow.
+
+READING NOTES
+
+Submission requirements are part of reproducible research. Authorship,
+conflicts, funding, data availability, and tool-use transparency determine how
+the work can be evaluated and reused, even though they are not model components.
+
+PROGRESS UPDATE
+
+The submission set became administratively complete, with declarations packaged
+alongside the scientific and supplementary files.
+
+===============================================================================
+30 JULY 2026 - FINAL IDENTIFIED AND ANONYMIZED MANUSCRIPT UPDATES
+Recorded by final-submission file timestamps
+===============================================================================
+
+EXPERIMENT NOTES
+
+No evidence suggests a new experiment on this date. The principal activity was
+final manuscript packaging and consistency checking.
+
+TECHNICAL ESSAY
+
+Both anonymized and identified manuscripts were regenerated. Maintaining these
+as distinct artifacts protects double-anonymous review while preserving an
+author-identified record. This final step also reduced the risk that title-page
+metadata or author information leaked into the anonymized submission.
+
+READING NOTES
+
+The practical note is that reproducibility extends to submission variants. A
+paper can be scientifically correct and still fail review requirements if the
+wrong identity-bearing PDF, source archive, or supplementary package is uploaded.
+
+PROGRESS UPDATE
+
+The final-submission directory records an anonymized manuscript update at 21:47
+and identified-manuscript updates through approximately 22:05 on 30 July. This
+is the latest major repository activity found during reconstruction.
+
+===============================================================================
+31 JULY 2026 - RETROSPECTIVE RESEARCH-LOG RECONSTRUCTION
+===============================================================================
+
+EXPERIMENT NOTES
+
+Git commits, repository documentation, manuscript versions, statistical notes,
+SRFP report, experiment CSVs, source code, test names, and submission timestamps
+were reviewed to reconstruct the research sequence. Existing modified and
+untracked experiment/manuscript files were preserved.
+
+TECHNICAL ESSAY
+
+The retrospective view shows that the project progressed through four technical
+levels:
+
+1. Local diagnosis: identify weak physical channels and spatial patches.
+2. Local action: adapt sampling and loss emphasis for a selected pair.
+3. Safe control: compare matched neutral/action trajectories, use Pareto guards,
+   trust regions, action memory, and rollback.
+4. Scientific validation: isolate references, match compute, compare modern
+   baselines, run ablations, report repeated seeds, and retain negative results.
+
+READING NOTES
+
+The strongest intellectual contribution is not any one heuristic. It is the
+combination of structured diagnostics and falsifiable intervention: the
+controller must show that its action helped relative to a matched neutral path,
+and it must restore state when that claim fails.
+
+PROGRESS UPDATE
+
+This full text log was created as a source document for a future research-log
+website. It should be updated prospectively from this point onward so future
+entries can record exact hypotheses, commands, hardware, runtimes, plots,
+failures, decisions, and readings on the day they occur.
+
+===============================================================================
+ARCHITECTURE RETROSPECTIVE
+===============================================================================
+
+The final architecture can be understood as the following closed loop:
+
+    Coordinate network
+        -> automatic-differentiation PDE fields and residuals
+        -> reference-free channel maps
+        -> space/space-time patch aggregation
+        -> normalized severity, persistence, and trend
+        -> candidate sampling/local-loss/joint actions
+        -> gradient-conflict screen
+        -> matched neutral and action probes
+        -> Pareto acceptance and trust-radius update
+        -> commit best safe allocation OR roll back to neutral state
+        -> repeat under a fixed accounted budget.
+
+Important invariants in the mature design:
+
+- Dense analytical, Ghia, CFD, full-field, topology-reference, and final test
+  metrics do not enter controller decisions.
+- Sampling mass and local-loss multiplier mass are conserved.
+- Minimum uniform sampling and maximum patch concentration prevent collapse.
+- Model, optimizer, sampler, normalization, controller, and RNG states are
+  included in matched comparisons and rollback.
+- The neutral probe is part of the control-block budget; ordinary optimizer
+  progress is not mistaken for intervention benefit.
+- Core controller, physics formulation, and Reynolds continuation are separate
+  modules and separate claims.
+- Failed continuation stages remain available for diagnosis and do not enter
+  the main physical evidence table.
+- Final test metrics are computed separately from adaptation diagnostics.
+
+===============================================================================
+MAJOR BOTTLENECKS, CHALLENGES, AND HOW THEY WERE ADDRESSED
+===============================================================================
+
+1. GLOBAL LOSS HID LOCAL FAILURE
+
+Challenge:
+A global mean could fall while pressure, one velocity component, vorticity, a
+moving interface, or a boundary layer remained poor in a small region.
+
+Response:
+Build channel-specific diagnostic maps, partition the domain into patches, and
+track weak variable-region pairs with persistence and trend.
+
+2. A LOCAL FIX COULD DAMAGE OTHER PHYSICS
+
+Challenge:
+Increasing local sampling or weight could improve the chosen target but worsen
+continuity, momentum, boundary fit, speed, or another region.
+
+Response:
+Add gradient-conflict screening, matched neutral/action probes, Pareto guard
+tolerances, trust-radius control, and exact rollback.
+
+3. REFERENCE LEAKAGE
+
+Challenge:
+Ghia profiles and dense CFD fields were available to the evaluator and could
+accidentally influence controller decisions.
+
+Response:
+Keep them evaluation-only, create a source-level reference firewall, use an
+allowlist of reference-free guard metrics, and isolate sparse-CFD supervision as
+an explicitly labeled experiment.
+
+4. METRIC PATHOLOGIES
+
+Challenge:
+Relative L2 becomes meaningless for zero-reference channels; aggregate scores
+can conceal topology failure; adaptive weights can hide raw loss deterioration.
+
+Response:
+Guard small reference norms, correct rectangular metrics, report unweighted raw
+physics, add cavity topology/speed/orientation gates, and separate full-field,
+profile, sparse-data, and reference-free metrics.
+
+5. CAVITY CORNER AND NEAR-WALL INSTABILITY
+
+Challenge:
+Discontinuous lid corners and competing boundary/interior objectives produced
+near-wall errors, artificial bubbles, excessive speed, and wrong orientation.
+
+Response:
+Use patch-aware diagnostics, corner regularization, bounded near-wall repair,
+checkpoint restoration, speed and topology sanity gates, and Reynolds-aware
+settings.
+
+6. FORMULATION CONFOUNDING
+
+Challenge:
+Streamfunction and hard-boundary formulations could improve physical validity
+but also change architecture, derivative order, runtime, and optimization.
+
+Response:
+Revert premature mixing, retain canonical soft-BC UVP, and report hard-boundary
+streamfunction models as shared, separate physics-module experiments.
+
+7. COMPUTE FAIRNESS
+
+Challenge:
+VARA performs diagnostics, probes, and rollbacks. L-BFGS line searches use a
+variable number of closure calls. Equal epochs do not guarantee equal compute.
+
+Response:
+Track model steps, collocation evaluations, wall clock, controller work, probe
+steps, and rollback steps; provide several fairness scenarios; disable guarded
+L-BFGS repair in strict equal-compute studies.
+
+8. CONTINUATION RELIABILITY
+
+Challenge:
+A high-Re stage could inherit an invalid lower-Re checkpoint, and methods could
+share hidden state or unequal replay data.
+
+Response:
+Use method-isolated chains, reset optimizer moments, fix and seed previous-model
+replay, stop on reference-free gates, and exclude failed stages from headline
+tables while retaining them for diagnosis.
+
+9. SPARSE LOSS WIRING ACROSS BASELINES
+
+Challenge:
+Different trainer implementations could accidentally receive different sparse
+objectives or data access.
+
+Response:
+Centralize the sparse-data construction, make polish opt-in, test legacy-disabled
+equivalence, and rebuild unsafe wiring after reverts.
+
+10. LIMITED STATISTICAL POWER
+
+Challenge:
+Five seeds cannot support strong asymptotic inference, and percentage changes
+can be unstable when baseline errors are extremely small.
+
+Response:
+Report raw mean +/- standard deviation, paired wins, 10,000-resample paired
+bootstrap intervals, exact Wilcoxon summaries, structural ties, and explicit
+descriptive-only scope.
+
+11. CLAIM DISCIPLINE
+
+Challenge:
+Some reconstruction metrics improved while cavity continuity moved slightly in
+the opposite direction; one high-Re point reversed the average trend.
+
+Response:
+Keep the continuity tradeoff and Re=5000 reversal in the paper. State that VARA
+improves reconstruction under the tested protocols but does not minimize every
+residual in every run.
+
+===============================================================================
+PAPER PROGRESSION RETROSPECTIVE
+===============================================================================
+
+Stage 1 - Prototype claim
+
+The earliest story was a Kovasznay demonstration: a controller could detect and
+repair localized multi-field errors. This was necessary but too narrow for a
+paper-level general claim.
+
+Stage 2 - Engineering benchmark claim
+
+The lid-driven cavity introduced sparse observations, wall singularities,
+topology, Reynolds continuation, and external evaluation references. It turned
+the method into a reconstruction and safe-control problem, but also revealed
+continuity and fairness complications.
+
+Stage 3 - Methodological claim
+
+VARA V2 supplied the paper's mature contribution: a budget-neutral controller
+with variable-region state, gradient screening, matched probes, trust-region
+updates, action memory, Pareto guards, and rollback. References were formally
+excluded from controller decisions.
+
+Stage 4 - Generalization and mechanism claim
+
+Allen-Cahn and advection-diffusion showed that the same control pattern could
+follow a moving interface and transported layer. Ablations showed that regional
+allocation was the main scalar-PDE mechanism and that variable identity added a
+smaller benefit in multi-field flow.
+
+Stage 5 - Evidence and scope
+
+Five-seed tables, modern baselines, continuation, runtime accounting,
+sensitivity analysis, paired bootstrap intervals, exact Wilcoxon summaries, and
+the retained Re=5000 reversal established a more credible evidence package. The
+paper explicitly limited claims by dimension, seed count, reference coverage,
+and reconstruction/continuity tradeoff.
+
+Stage 6 - Submission and integrity
+
+The manuscript was converted to Elsevier format, co-authorship and affiliations
+were finalized, floats and citations were audited, prose and similarity risks
+were reviewed, source/data packages were compiled independently, anonymized and
+identified variants were generated, and upload artifacts were verified.
+
+===============================================================================
+KEY RESULTS TO RETAIN ON THE RESEARCH-LOG WEBSITE
+===============================================================================
+
+- Kovasznay analytical benchmark, five seeds: mean reductions of approximately
+  33-46 percent across the reported velocity, pressure, vorticity, residual,
+  and global-objective quantities.
+- Lid-driven cavity Re=100 with 2 percent sparse CFD, five seeds: 9.1 percent
+  lower full-field velocity L2 and 26.2 percent lower sparse velocity MSE.
+- Re=100/400/1000 continuation: 9/9 sparse-velocity-MSE wins and 8/9
+  full-velocity-L2 wins.
+- Allen-Cahn, five seeds: 29/35 paired metric wins; approximately 35.1 percent
+  mean normalized reduction.
+- Advection-diffusion, five seeds: 35/35 paired metric wins; approximately 58.6
+  percent mean normalized reduction.
+- Variable-awareness cavity ablation: full VARA won 22/39 selected quantities
+  against regional control without variable identity, averaging +1.6 percent.
+- Sensitivity study: largest reported mean score increase under the tested
+  one-factor perturbations was 1.7 percent.
+- Single-seed Re=100-10,000 stress trace: smaller reference-free aggregate in
+  14/15 cases, with a retained 13.8 percent reversal at Re=5000.
+- Important caveat: cavity reconstruction improved while continuity changed
+  slightly in the unfavorable direction in some repeated comparisons.
+
+===============================================================================
+FINAL REFLECTION
+===============================================================================
+
+The project began with a simple dissatisfaction: a PINN's global loss did not
+say enough about the physical quality of the learned field. The final method
+turned that dissatisfaction into an auditable control system. VARA remembers
+which channel is failing, where the failure lives, how persistent it is, what
+action might address it, whether that action conflicts with protected physics,
+and whether it actually outperforms a matched neutral trajectory.
+
+The most valuable progress did not come only from successful experiments. It
+also came from the streamfunction revert, the Adam-to-L-BFGS revert, the repair-
+guard revert, the divergence-compatible lift revert, the gate-rescue revert,
+the reference-resolution revert, and the sparse-loss-wiring reverts. Each one
+removed a shortcut that could have weakened fairness, physical validity, or the
+meaning of the claim.
+
+The resulting paper is strongest when read as a study in guarded scientific
+adaptation: localize a problem, spend a bounded budget, compare against what
+would have happened anyway, and undo the action when the evidence is not good
+enough. That principle extends beyond the particular PINNs and benchmarks in
+this repository.
+
+END OF RECONSTRUCTED LOG

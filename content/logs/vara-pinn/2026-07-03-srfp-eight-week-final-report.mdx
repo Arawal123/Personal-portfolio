@@ -1,0 +1,65 @@
+---
+title: "Srfp Eight-Week Final Report"
+slug: "2026-07-03-srfp-eight-week-final-report"
+project: "vara-pinn"
+date: "2026-07-03"
+dateEnd: null
+dateDisplay: "3 July 2026"
+dateConfidence: "exact"
+entryTypes: ["progress-update"]
+summary: "Approximate date reconstructed from report files"
+tags: ["VARA-PINN","Scientific ML","Kovasznay","Lid-driven cavity","Adaptive control","Ablation"]
+featured: false
+draft: false
+sourceFile: "FULL_RESEARCH_LOG.txt"
+sourceLineStart: 876
+sourceLineEnd: 925
+lastReviewed: "2026-07-31"
+---
+
+Approximate date reconstructed from report files
+
+## Experiment Note
+
+The experiments were reorganized into an eight-week research narrative:
+
+Week 1: literature and failure analysis.
+Week 2: baseline reproduction.
+Week 3: variable-region diagnostics and controller design.
+Week 4: gradient screening, matched probes, rollback, and trust radius.
+Week 5: Kovasznay and sparse cavity repeated-seed experiments.
+Week 6: Allen-Cahn and advection-diffusion transient experiments.
+Week 7: ablation, sensitivity, baseline audit, bootstrap, and Wilcoxon summaries.
+Week 8: Reynolds stress test, figures, reproducibility audit, and report.
+
+This schedule is a retrospective project summary rather than a Git-exact weekly
+calendar, but it captures the intended research progression.
+
+## Technical Essay
+
+The report articulated four research questions:
+
+1. Can localized PINN failure be diagnosed without dense reference access by
+   physical variable and region?
+2. Can sampling and weighting be changed without increasing the collocation or
+   supervision budget?
+3. Can matched probes and rollback prevent a locally helpful action from
+   damaging other objectives?
+4. Can the same controller transfer across steady flow, sparse reconstruction,
+   reaction-diffusion, and transport?
+
+These questions became the clearest high-level description of the project.
+
+## Reading Note
+
+The final report connected the technical work to sparse sensing, inverse
+problems, and engineering AI. It also retained operator learning as a future
+direction: VARA could potentially act as an inner-loop residual/data allocator
+inside a learned operator, but the current evidence concerned instance-wise
+coordinate networks.
+
+## Progress Update
+
+The eight-week fellowship deliverable was completed with a self-contained
+technical report, figures, tables, bibliography, official cover, conclusions,
+limitations, and acknowledgements to the fellowship academies and supervisor.

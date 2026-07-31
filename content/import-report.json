@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "generated": 46,
+  "skipped": 0,
+  "totalEntries": 46,
+  "sources": [
+    {
+      "project": "vara-pinn",
+      "file": "FULL_RESEARCH_LOG.txt",
+      "sha256": "608a660b16873f1e8d2eda49f2d5cfbb118ddd7bde4f45c89d78b18acd82e53f",
+      "entries": 22,
+      "sourceLines": 1332
+    },
+    {
+      "project": "safegraph-cav",
+      "file": "SafeGraph-CAV_Full_Research_Log.txt",
+      "sha256": "81e4304770021886ed3ff32cddda127dadccc02f0db01e71f16ae5b0e79185ef",
+      "entries": 24,
+      "sourceLines": 715
+    }
+  ]
+}

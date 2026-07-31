@@ -1,0 +1,47 @@
+---
+title: "Baseline suite and the need to decompose the contribution"
+slug: "2026-06-14-baseline-suite-and-the-need-to-decompose-the-contribution"
+project: "safegraph-cav"
+date: "2026-06-14"
+dateEnd: null
+dateDisplay: "14 June 2026"
+dateConfidence: "approximate"
+entryTypes: ["progress-update"]
+summary: "The evaluation was structured around a controller ladder rather than a single proposed-versus-raw comparison. The principal baselines became:"
+tags: ["SafeGraph-CAV","Cyber-Physical Systems","Adaptive control","Ablation","Reproducibility","Runtime shield"]
+featured: false
+draft: false
+sourceFile: "SafeGraph-CAV_Full_Research_Log.txt"
+sourceLineStart: 208
+sourceLineEnd: 241
+lastReviewed: "2026-07-31"
+---
+
+## Progress Update
+
+The evaluation was structured around a controller ladder rather than a single proposed-versus-raw comparison. The principal baselines became:
+
+- Raw CACC using communicated predecessor states directly.
+- No-V2V or sensor-only ACC.
+- Chi-square reliability-weighted CACC.
+- Residual-trust CACC.
+- EdgeMLP trust CACC.
+- Unshielded SafeGraph-CACC.
+- Shielded raw CACC.
+- Shielded EdgeMLP.
+- Shielded SafeGraph-CACC.
+- Oracle-trust CACC as a non-deployable upper bound.
+
+## Technical Essay
+
+This baseline design allowed the experiment to answer multiple questions:
+
+1. Does V2V create a meaningful attack surface? Raw CACC versus sensor-only ACC.
+2. Does learned trust improve over conventional statistical consistency? SafeGraph versus chi-square.
+3. Does graph context matter beyond per-edge features? SafeGraph versus EdgeMLP.
+4. Does physics residual weighting matter? Learned graph trust versus simpler residual trust.
+5. Is learned trust alone sufficient? Unshielded versus shielded SafeGraph.
+6. Is the shield doing all the work? Shielded raw CACC versus shielded SafeGraph.
+7. How far is the learned method from perfect attack knowledge? SafeGraph versus oracle trust.
+
+The addition of shielded raw CACC was especially important. Without it, reviewers could reasonably argue that any safety improvement came only from the runtime shield and that the graph-trust component was unnecessary. The ablation made the architecture auditable rather than monolithic.

@@ -151,7 +151,6 @@ export default function ImageBreak({
           fill
           sizes="100vw"
           className="object-cover"
-          priority={src.includes("forest")}
         />
         <div
           className={`absolute inset-0 z-[1] ${

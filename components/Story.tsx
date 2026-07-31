@@ -105,9 +105,13 @@ export default function Story() {
             Self becoming.
           </h2>
           <p className="mt-12 max-w-xl text-lg leading-9 text-[#3d3934] md:text-xl md:leading-10">
-            This site is not only a portfolio of finished work. It is also a
-            record of learning, attempts, direction, and the small decisions
-            that compound into skill.
+            I am drawn to systems that can diagnose their own failures—especially
+            where machine learning meets physical or operational constraints.
+          </p>
+          <p className="mt-7 max-w-xl text-lg leading-9 text-[#3d3934] md:text-xl md:leading-10">
+            The work here values method over theatre: reproducible experiments,
+            credible neutral paths, and limitations kept visible. It is a record
+            of learning in public, including the paths that had to be undone.
           </p>
         </div>
       </div>

@@ -2,7 +2,8 @@
 
 import { useEffect, useRef } from "react";
 import Image from "next/image";
-import { site } from "@/data/site";
+import Link from "next/link";
+import { identity } from "@/data/profile";
 import { registerGsap } from "@/lib/animations";
 
 export default function Hero() {
@@ -110,7 +111,7 @@ export default function Hero() {
   return (
     <section
       ref={sectionRef}
-      className="relative flex min-h-screen items-center overflow-hidden pt-28"
+      className="hero-stage relative flex min-h-screen items-center overflow-hidden pt-28"
       aria-label="Arawal Shukla opening portrait"
     >
       <div className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-[#d8d0c4]" />
@@ -123,7 +124,7 @@ export default function Hero() {
             data-hero-line
             className="mb-6 text-[0.68rem] font-bold uppercase tracking-[0.42em] text-[#6f6a63]"
           >
-            {site.education}
+            {identity.shortRole}
           </p>
           <h1 className="serif-display text-balance text-[clamp(4.6rem,12.6vw,12rem)] leading-[0.8] text-[#171717]">
             <span data-hero-line className="block">
@@ -137,8 +138,16 @@ export default function Hero() {
             data-hero-line
             className="mx-auto mt-8 max-w-sm text-sm uppercase tracking-[0.32em] text-[#6f6a63] lg:mx-0 lg:ml-[10vw]"
           >
-            {site.role}
+            Researcher, engineer, and builder of adaptive intelligent systems.
           </p>
+          <div data-hero-line className="hero-actions lg:ml-[10vw]">
+            <Link href="/research">Explore research <span>↗</span></Link>
+            <a href={identity.cv} target="_blank" rel="noopener noreferrer">View CV <span>↗</span></a>
+          </div>
+          <div data-hero-line className="hero-social lg:ml-[10vw]">
+            <a href={identity.github} target="_blank" rel="noopener noreferrer">GitHub</a>
+            <a href={identity.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a>
+          </div>
         </div>
 
         <div className="relative z-0 mx-auto w-full max-w-[650px] lg:order-2">

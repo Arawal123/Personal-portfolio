@@ -1,0 +1,34 @@
+---
+title: "Runtime shield implementation and interpretation"
+slug: "2026-06-15-runtime-shield-implementation-and-interpretation"
+project: "safegraph-cav"
+date: "2026-06-15"
+dateEnd: null
+dateDisplay: "15 June 2026"
+dateConfidence: "approximate"
+entryTypes: ["progress-update"]
+summary: "The runtime shield monitored measured physical gap g_i and estimated time to collision:"
+tags: ["SafeGraph-CAV","Cyber-Physical Systems","Adaptive control","Runtime shield","Attack evaluation"]
+featured: false
+draft: false
+sourceFile: "SafeGraph-CAV_Full_Research_Log.txt"
+sourceLineStart: 242
+sourceLineEnd: 262
+lastReviewed: "2026-07-31"
+---
+
+## Experiment Note
+
+The runtime shield monitored measured physical gap g_i and estimated time to collision:
+
+TTC_i = g_i / max(v_i - v_(i-1), epsilon)
+
+when the follower was closing on the predecessor. If gap dropped below g_min or TTC dropped below T_min, the controller replaced the trust-weighted cooperative command with a conservative fallback command.
+
+The shield was logged through activation counts. These counts were treated as intervention-frequency diagnostics, not as a metric to minimize independently. A controller with zero shield activations can still be unsafe if it never detects danger; a controller with many activations may be correctly preventing an attack-driven failure.
+
+## Technical Essay
+
+The shield resolved a structural weakness in learned security controllers. A trust score is probabilistic and can be wrong under distribution shift, collusion, severe delay, or an unseen attack. If it directly authorizes physical action, a single high-confidence error can have a safety consequence. The shield changed the architecture from "trust the detector" to "use the detector for performance, but constrain the final action using physical safety evidence."
+
+This did not create a formal control barrier function or certified invariant set. The shield was a simple runtime override evaluated empirically. The paper therefore avoided claiming certified safety, formal string stability, or deployment readiness.

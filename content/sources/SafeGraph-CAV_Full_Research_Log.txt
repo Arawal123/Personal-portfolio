@@ -1,0 +1,714 @@
+SAFEGRAPH-CAV / TRUSTGRAPH-PLATOON
+FULL RESEARCH LOG
+
+Project: SafeGraph-CAV: Physics-Guided Graph Trust and Runtime Shielding for Cyber-Resilient Vehicle Platooning
+Researcher: Arawal Shukla
+Institution: School of Computer Science and Engineering, Vellore Institute of Technology, Chennai, India
+Repository name used during development: trustgraph-platoon
+Primary development period reconstructed here: 6 June 2026 to 31 July 2026
+Log assembled: 31 July 2026
+
+======================================================================
+EDITORIAL AND PROVENANCE NOTE
+======================================================================
+
+This is a retrospective reconstruction of the SafeGraph-CAV research process for use on a research-log website. It was assembled from the manuscript, preserved project records, prior technical discussions, submission records, and remembered development decisions. It is not presented as a verbatim laboratory notebook written on each date.
+
+Date labels have the following meanings:
+
+[EXACT]       The date is directly supported by a file, email, repository-related record, manuscript metadata, or conference submission record.
+[APPROXIMATE] The date is inferred from the known development sequence. The event is supported, but its exact day may differ by one or more days.
+[RETROSPECTIVE SYNTHESIS] The technical interpretation was written while assembling this log. It captures the reasoning behind the work without pretending that the wording was recorded contemporaneously.
+
+Each dated entry is organized using one or more of four record types:
+
+EXPERIMENT NOTE  - implementation, protocol, results, failures, or diagnostics.
+TECHNICAL ESSAY  - design reasoning, architectural interpretation, or lessons.
+READING NOTE     - literature or conceptual background that changed the design.
+PROGRESS UPDATE  - repository, manuscript, collaboration, submission, or planning milestone.
+
+The most reliable numerical results are those reproduced in the attached manuscript. A small number of early prototype results are retained only as historical indicators and are explicitly labeled as preliminary.
+
+======================================================================
+PROJECT ORIGIN AND ARCHITECTURE FORMATION
+======================================================================
+
+---------------------------------------------------------------------
+6 JUNE 2026 [EXACT / RETROSPECTIVE SYNTHESIS]
+Initial research direction: from attack detection to safe closed-loop control
+---------------------------------------------------------------------
+
+PROGRESS UPDATE
+
+The project began from an interest in cyber-resilient connected and automated vehicles, specifically longitudinal vehicle platooning under unreliable or adversarial vehicle-to-vehicle communication. The first working idea was to combine physics-based consistency checking with a graph model that could assign trust scores to received V2V messages.
+
+The initial research question was roughly: can a platoon infer whether a communicated vehicle state is trustworthy by comparing it against local dynamics, neighboring vehicles, and the communication graph? This was initially close to an attack-detection project. The key conceptual shift was to ask a harder and more useful question: even if a suspicious message can be detected, how should that trust estimate change the control action, and what prevents a mistaken trust estimate from causing a collision?
+
+TECHNICAL ESSAY
+
+The central idea emerged as a four-layer control architecture:
+
+1. Treat every received V2V packet as a directed edge claim from sender j to receiver i.
+2. Estimate edge-level reliability from communicated state, receiver state, relative motion, physical consistency, statistical consistency, and message freshness.
+3. Insert the estimated trust weights directly into cooperative adaptive cruise control rather than treating attack detection as a disconnected classifier.
+4. Supervise the final longitudinal command with a runtime gap/TTC shield so that learned trust is never treated as a safety certificate.
+
+This architecture separated two jobs that are frequently conflated. The trust model performs information selection; the shield performs last-mile safety intervention. That separation became the defining idea of SafeGraph-CAV.
+
+READING NOTE
+
+Early reading centered on three bodies of work: classical CACC and string stability, cyberattacks against V2V-enabled platoons, and graph learning for relational systems. The literature made the gap visible. Existing secure-control methods addressed spoofing, false-data injection, denial of service, or event-triggered control; graph learning offered relational inductive bias; runtime safety methods could override unsafe actions. However, these pieces were often studied separately. The project would connect relational trust, control integration, and runtime shielding in one empirical system.
+
+---------------------------------------------------------------------
+7-9 JUNE 2026 [APPROXIMATE]
+Scoping the problem and defining a defensible contribution
+---------------------------------------------------------------------
+
+READING NOTE
+
+The foundational control background was organized around constant-time-headway platooning. For follower i, the desired spacing was defined as d_i* = d0 + h v_i, and the spacing error compared the actual predecessor gap against that desired spacing. The lightweight vehicle model used position, velocity, and first-order acceleration lag. This model was deliberately simple enough to isolate the effect of corrupted communication and the proposed defense.
+
+Classical work by Swaroop and Hedrick and later work on Lp string stability established why disturbance propagation matters in a platoon. Practical CACC literature showed why upstream velocity and acceleration are useful: communication allows a follower to respond before a change becomes locally visible. This benefit also creates the attack surface. A malicious or stale acceleration message can enter the feedback loop as if it were a physical measurement.
+
+Security-oriented reading covered false-data injection, spoofing, replay, packet loss, delay, and hybrid attacks. A particularly relevant line used onboard sensing and chi-square consistency tests to weight communicated data. This became a baseline rather than the final design because pairwise statistical consistency alone does not exploit relational context across the communication graph.
+
+TECHNICAL ESSAY
+
+The project scope was narrowed to longitudinal platooning. Lane changes, cut-ins, high-fidelity tire models, powertrain detail, actuator compromise, and corrupted onboard ranging were excluded from the core threat model. The adversary would corrupt V2V messages while local physical sensing remained noisy but available.
+
+This restriction was not an attempt to claim a complete autonomous-driving defense. It was necessary to make one mechanism experimentally interpretable: when communication is attacked, can graph-based information selection plus a physical command shield preserve the safety of longitudinal control?
+
+The intended contribution was also refined. Equations for a GNN-PINN trust score alone would be weak. A credible paper required a complete chain: system model, attack model, trust feature definition, training objective, control rule, runtime protection, baselines, simulation, statistical evaluation, and explicit limitations.
+
+---------------------------------------------------------------------
+10 JUNE 2026 [EXACT / APPROXIMATE DETAILS]
+Architecture fixed around edge trust, trust-weighted CACC, and shielding
+---------------------------------------------------------------------
+
+PROGRESS UPDATE
+
+By this point the research direction was explicitly described as physics-guided graph trust, runtime shielding, attack detection/prevention, and platoon safety. The project was no longer framed as a standalone intrusion detector.
+
+TECHNICAL ESSAY
+
+The communication topology was represented as a directed graph G_t = (V, E_t). A directed edge (j, i) represented a packet sent by vehicle j and used by vehicle i. This representation was important because trust is not simply a permanent property of a vehicle. It can vary by sender-receiver relation, time, packet freshness, attack, and surrounding graph context.
+
+The planned edge feature vector combined:
+
+- the communicated sender state;
+- the receiver or ego state;
+- relative position, velocity, and acceleration features;
+- a short-horizon kinematic or physics residual;
+- chi-square/statistical consistency evidence;
+- freshness, availability, and channel metadata.
+
+The model output w_hat_ij,t in [0,1] would be interpreted as a learned reliability estimate. Trust values would be normalized across candidate predecessor sources and used inside the cooperative control term. A small trust floor would prevent numerical collapse when all messages were assigned very low scores.
+
+The runtime shield would monitor physical inter-vehicle gap and time to collision. If either crossed a configured threshold, the trust-weighted command would be replaced by a conservative fallback command. This allowed the paper to make a scoped empirical claim: learned trust improves the selection of cooperative information; the runtime shield prevents the final controller from relying on trust alone when the physical state becomes dangerous.
+
+EXPERIMENT NOTE
+
+An early prototype run produced approximately 0.3538 m RMS spacing error, 13.8369 m minimum gap, zero collisions, zero unsafe-gap rate, and 0.2431 m/s mean velocity error over 300 steps. The same run did not satisfy the preliminary empirical string-stability diagnostic. These values were treated only as an initial systems check. They were not sufficient for a paper because they came from a representative configuration rather than a held-out multi-seed benchmark.
+
+---------------------------------------------------------------------
+11 JUNE 2026 [EXACT]
+Repository setup, naming, import failure, and infrastructure repair
+---------------------------------------------------------------------
+
+PROGRESS UPDATE
+
+The repository was organized under /content/trustgraph-platoon during Colab development. The public-facing project name SafeGraph-CAV was selected, while trustgraph-platoon remained the repository name. An earlier proposed paper title was "SafeGraph-CAV: A Physics-Regularized Graph Trust Architecture for Secure Vehicle Platooning." The final title later emphasized trust-weighted CACC and runtime shielding more directly.
+
+The base configuration and at least one checkpoint existed by this date. The codebase was separated into modules for communication, trust, platoon dynamics/control, and evaluation.
+
+EXPERIMENT NOTE
+
+Running pytest -q tests/ initially failed because imports such as communication, trust, platoon, and evaluation could not be resolved. The failure was infrastructural rather than algorithmic. The repair involved making the repository importable through PYTHONPATH, adding or correcting package __init__.py files, and using pytest configuration so tests executed from the repository root with consistent module resolution.
+
+TECHNICAL ESSAY
+
+This failure was a useful early lesson: a research prototype cannot be reproducible if its result pipeline depends on the accidental state of one notebook runtime. The package structure, configuration files, and entry points had to become explicit before the experiments could be trusted.
+
+The name SafeGraph-CAV was also conceptually useful. "Graph" described directed relational trust, "Safe" described the independent runtime intervention layer, and "CAV" anchored the work in connected and automated vehicle platooning. The name reflected the architecture rather than just branding it.
+
+---------------------------------------------------------------------
+11 JUNE 2026 [EXACT]
+SUMO/TraCI setup and the netgenerate failure
+---------------------------------------------------------------------
+
+PROGRESS UPDATE
+
+SUMO was installed in the Colab/Linux environment. The sumo --version command worked and reported version 1.12.0. SUMO_HOME was configured as /usr/share/sumo, the tools path was added, and TraCI imported successfully from /usr/share/sumo/tools/traci/__init__.py.
+
+EXPERIMENT NOTE
+
+The netgenerate --version command crashed with exit code 139. Rather than spending the project window debugging the distribution-specific binary failure, the road network was written manually in SUMO XML. A small straight-road scenario was created, including the A0B0 edge, routes, vehicles, and a SUMO configuration file. This bypassed netgenerate without changing the experimental question.
+
+The planned runner was scripts/sumo/run_sumo_platoon.py. The initial SUMO matrix covered attacks none, fdi_position, fdi_velocity, delay, and packet_loss, with outputs written to CSV for later aggregation.
+
+TECHNICAL ESSAY
+
+SUMO was added as an external microscopic traffic simulator, not as the primary place to develop every part of the method. The lightweight simulator remained valuable because it made attack generation, paired evaluation, and large experiment sweeps cheap and controlled. SUMO added a second implementation layer that could expose integration errors and confirm whether the prevention pattern survived a more realistic traffic execution environment.
+
+The decision to manually define a minimal network was intentionally pragmatic. The paper did not need a complicated road topology; it needed an independent simulator and TraCI-controlled vehicles. A straight two-lane road was sufficient to test the longitudinal cyber-control mechanism.
+
+======================================================================
+IMPLEMENTATION AND EXPERIMENTAL DEVELOPMENT
+======================================================================
+
+---------------------------------------------------------------------
+12 JUNE 2026 [APPROXIMATE]
+Formalizing the threat model and attack generator
+---------------------------------------------------------------------
+
+PROGRESS UPDATE
+
+The communication attack suite was expanded beyond basic false-data injection. The eventual evaluated set included clean communication, FDI-position, FDI-velocity, FDI-acceleration, replay, fixed/random delay, packet loss, collusion, stealth perturbations, and mixed attacks.
+
+EXPERIMENT NOTE
+
+Each attack was designed to stress a distinct failure mode:
+
+- FDI attacks directly falsified communicated kinematic fields.
+- Replay reused previously plausible states, making simple range checks insufficient.
+- Delay made messages temporally stale while leaving their values internally plausible.
+- Packet loss removed information rather than corrupting it.
+- Collusion corrupted multiple sources in a coordinated way.
+- Stealth attacks kept perturbations small enough to challenge simple detectors.
+- Mixed attacks tested whether the architecture generalized beyond one isolated corruption mechanism.
+
+TECHNICAL ESSAY
+
+This distinction later became important in interpreting results. Trust weighting is naturally effective when information is present but unreliable. It cannot reconstruct information that is absent. Packet loss therefore exposed a fundamental limitation rather than merely a tuning problem. Delay created a related failure: a state can be physically plausible and still be useless because it is stale.
+
+The threat model assumed communication compromise but not direct actuator compromise or compromised local range sensing. This preserved a trustworthy physical channel for the runtime shield. If both V2V and onboard physical sensing were compromised, the proposed shield would no longer have the information required to enforce gap/TTC constraints.
+
+---------------------------------------------------------------------
+13 JUNE 2026 [APPROXIMATE]
+Designing the physics-guided trust estimator
+---------------------------------------------------------------------
+
+TECHNICAL ESSAY
+
+The trust estimator was designed to combine learning with physical structure without making exaggerated claims about formal guarantees. The main edge-trust model used graph context so that the reliability of one message could be interpreted relative to neighboring claims and the current platoon topology. An EdgeMLP variant scored each edge independently and later served as an architectural ablation.
+
+The learning objective combined binary cross-entropy on trust labels with a physics-guided regularizer. The physics term penalized assigning high trust to a packet that implied a large kinematic inconsistency. In simplified notation:
+
+L = L_BCE + lambda_phys L_phys.
+
+The physics residual was not called a proof of correctness. It was a training signal that biased the estimator away from messages inconsistent with short-horizon longitudinal dynamics.
+
+READING NOTE
+
+Graph neural network literature, particularly work on graph convolution and relational inductive biases, supported the decision to represent communication as edges rather than flattening all vehicle states into a fixed vector. Vehicle-platoon communication is inherently relational: the same claimed acceleration may be plausible for one sender-receiver pair and implausible for another.
+
+The project also drew a line between "physics-guided" and "physics-certified." The former uses equations and residuals to structure learning; the latter would require a formal guarantee that was not established here. This distinction was preserved in the manuscript to prevent a common overclaim in physics-informed machine learning papers.
+
+---------------------------------------------------------------------
+14 JUNE 2026 [APPROXIMATE]
+Baseline suite and the need to decompose the contribution
+---------------------------------------------------------------------
+
+PROGRESS UPDATE
+
+The evaluation was structured around a controller ladder rather than a single proposed-versus-raw comparison. The principal baselines became:
+
+- Raw CACC using communicated predecessor states directly.
+- No-V2V or sensor-only ACC.
+- Chi-square reliability-weighted CACC.
+- Residual-trust CACC.
+- EdgeMLP trust CACC.
+- Unshielded SafeGraph-CACC.
+- Shielded raw CACC.
+- Shielded EdgeMLP.
+- Shielded SafeGraph-CACC.
+- Oracle-trust CACC as a non-deployable upper bound.
+
+TECHNICAL ESSAY
+
+This baseline design allowed the experiment to answer multiple questions:
+
+1. Does V2V create a meaningful attack surface? Raw CACC versus sensor-only ACC.
+2. Does learned trust improve over conventional statistical consistency? SafeGraph versus chi-square.
+3. Does graph context matter beyond per-edge features? SafeGraph versus EdgeMLP.
+4. Does physics residual weighting matter? Learned graph trust versus simpler residual trust.
+5. Is learned trust alone sufficient? Unshielded versus shielded SafeGraph.
+6. Is the shield doing all the work? Shielded raw CACC versus shielded SafeGraph.
+7. How far is the learned method from perfect attack knowledge? SafeGraph versus oracle trust.
+
+The addition of shielded raw CACC was especially important. Without it, reviewers could reasonably argue that any safety improvement came only from the runtime shield and that the graph-trust component was unnecessary. The ablation made the architecture auditable rather than monolithic.
+
+---------------------------------------------------------------------
+15 JUNE 2026 [APPROXIMATE]
+Runtime shield implementation and interpretation
+---------------------------------------------------------------------
+
+EXPERIMENT NOTE
+
+The runtime shield monitored measured physical gap g_i and estimated time to collision:
+
+TTC_i = g_i / max(v_i - v_(i-1), epsilon)
+
+when the follower was closing on the predecessor. If gap dropped below g_min or TTC dropped below T_min, the controller replaced the trust-weighted cooperative command with a conservative fallback command.
+
+The shield was logged through activation counts. These counts were treated as intervention-frequency diagnostics, not as a metric to minimize independently. A controller with zero shield activations can still be unsafe if it never detects danger; a controller with many activations may be correctly preventing an attack-driven failure.
+
+TECHNICAL ESSAY
+
+The shield resolved a structural weakness in learned security controllers. A trust score is probabilistic and can be wrong under distribution shift, collusion, severe delay, or an unseen attack. If it directly authorizes physical action, a single high-confidence error can have a safety consequence. The shield changed the architecture from "trust the detector" to "use the detector for performance, but constrain the final action using physical safety evidence."
+
+This did not create a formal control barrier function or certified invariant set. The shield was a simple runtime override evaluated empirically. The paper therefore avoided claiming certified safety, formal string stability, or deployment readiness.
+
+---------------------------------------------------------------------
+16 JUNE 2026 [APPROXIMATE]
+Held-out protocol, metrics, and reproducibility design
+---------------------------------------------------------------------
+
+PROGRESS UPDATE
+
+The main benchmark was organized around disjoint training and evaluation seeds. SafeGraph was trained on seeds 0-19 and evaluated on held-out seeds 100-119. Attack-method pairs were matched by seed so that comparisons could later use paired statistical tests.
+
+EXPERIMENT NOTE
+
+The metric suite was broadened to prevent one attractive aggregate number from hiding unsafe behavior. It included:
+
+- RMS and maximum spacing error;
+- velocity error;
+- minimum physical gap;
+- unsafe-gap sample count;
+- TTC violation count;
+- collision count;
+- crash-penetration metric;
+- trust ROC-AUC and F1;
+- false-trust rate;
+- false-alarm rate;
+- shield activation count;
+- runtime latency.
+
+TECHNICAL ESSAY
+
+The metric design reflects an important cyber-physical principle: attack classification accuracy is not the final outcome. A detector can obtain strong ROC-AUC while the closed-loop controller still violates safety constraints. Conversely, a conservative sensor-only controller can be safe while sacrificing cooperative tracking performance. The evaluation therefore followed the entire causal chain from trust quality to control accuracy to physical safety.
+
+The oracle baseline was included as an upper bound, not a deployable method. It answered whether poor performance was caused by the basic control formulation or by imperfect trust estimation.
+
+---------------------------------------------------------------------
+17-18 JUNE 2026 [APPROXIMATE]
+Main held-out benchmark and the central empirical result
+---------------------------------------------------------------------
+
+EXPERIMENT NOTE
+
+The held-out benchmark established the main result. In clean operation, raw CACC, unshielded SafeGraph-CACC, and shielded SafeGraph-CACC behaved almost identically, with RMS spacing error near 0.252 m and minimum gap near 13.907 m. This showed that the learned trust and shield did not materially degrade normal cooperative behavior.
+
+Across attacked scenarios, the principal averages were:
+
+- Raw CACC: RMS 5.7730, minimum gap 3.8652, unsafe count 87.86, collisions 58.98, crash metric 862.44.
+- Chi-square CACC: RMS 5.1312, minimum gap -0.7691, unsafe count 95.69, collisions 76.00, crash metric 1481.23.
+- Residual Trust CACC: RMS 1.5257, minimum gap 9.2829, unsafe count 32.77, collisions 22.60, crash metric 212.17.
+- Unshielded SafeGraph-CACC: RMS 1.5261, minimum gap 11.2978, unsafe count 13.93, collisions 7.46, crash metric 15.71.
+- Shielded SafeGraph-CACC: RMS 1.4587, minimum gap 12.4728, zero unsafe samples, zero collisions, and zero crash metric.
+- Oracle Trust CACC: RMS 0.2851, minimum gap 13.9048, zero unsafe samples, zero collisions, and zero crash metric.
+
+Relative to raw CACC, Shielded SafeGraph-CACC reduced attacked-scenario RMS spacing error by 74.73 percent. Relative to chi-square CACC, the reduction was 71.57 percent. Relative to unshielded SafeGraph, the shielded version improved RMS by 4.41 percent while removing observed collisions and crash penetration.
+
+TECHNICAL ESSAY
+
+The most important finding was not that graph trust alone solved the problem. It did not. Unshielded SafeGraph substantially improved trust quality and tracking but still allowed residual unsafe events. The paper's strongest mechanism-level conclusion became: graph trust improves cooperative information selection; runtime shielding converts that improvement into empirically safe closed-loop behavior in the evaluated attack model.
+
+The oracle gap also remained large. This showed that there was substantial room for better trust calibration, delay handling, and missing-information reconstruction.
+
+---------------------------------------------------------------------
+18-19 JUNE 2026 [APPROXIMATE]
+Statistical validation and paired comparisons
+---------------------------------------------------------------------
+
+EXPERIMENT NOTE
+
+Bootstrap 95 percent confidence intervals were computed for the main held-out metrics. Shielded SafeGraph achieved mean RMS 1.3381 across the broader aggregate with a reported 95 percent interval [0.9650, 1.7300], and trust AUC approximately [0.9913, 0.9941]. Unshielded SafeGraph showed a nearly identical trust AUC interval, confirming that the shield changed control intervention rather than trust-classification quality.
+
+Paired Wilcoxon comparisons were run over matched seed-attack pairs, with Holm correction at alpha = 0.05. On attacked scenarios, comparisons against raw CACC, chi-square CACC, residual trust, and unshielded SafeGraph were significant for the reported principal metrics. There were 180 matched pairs in the main attacked comparisons.
+
+TECHNICAL ESSAY
+
+The statistical procedure was selected because each method was evaluated on the same stochastic seed and attack condition. Pairing removes part of the between-run variance and directly tests whether the proposed method improves the outcome under equivalent disturbances.
+
+The confidence intervals and paired tests were added to reduce dependence on a single averaged score. They did not turn the study into a formal safety proof, but they made the empirical comparison much harder to dismiss as an artifact of one random seed.
+
+---------------------------------------------------------------------
+19-20 JUNE 2026 [EXACT MANUSCRIPT METADATA / APPROXIMATE EXPERIMENT DATES]
+Scalability, headway, delay, trust robustness, and latency diagnostics
+---------------------------------------------------------------------
+
+EXPERIMENT NOTE
+
+The sensitivity suite was extended across platoon size N = 4, 6, 8, 12, and 16. Shielded SafeGraph maintained zero crash penetration across the tested sizes. Mean RMS decreased from 2.6674 at N = 4 to 0.8581 at N = 16 under the reported aggregation; minimum gaps remained roughly 12.1-13.1 m. The N = 6 condition produced a small mean unsafe count of 0.08 while still showing zero collisions and zero crash metric. This exception was retained rather than hidden.
+
+Headway sensitivity was tested at h = 0.4, 0.6, 0.8, 1.0, and 1.2 s. Shielded SafeGraph remained collision-free and crash-free across all tested settings. As expected, minimum gap increased with headway, while RMS tracking error rose modestly at conservative headways.
+
+Delay stress used 0, 1, 2, 3, and 5 simulation steps, corresponding approximately to 0-0.5 s in the configured lightweight experiment. Trust AUC remained near 0.99 through moderate delay but fell to 0.8420 at five steps. RMS error increased sharply to 13.8890 at the most severe delay. The shield still prevented collisions and crash penetration, but small unsafe-gap counts appeared at three and five steps.
+
+Runtime benchmarking showed Shielded SafeGraph at approximately 1.1410 ms mean, 1.1802 ms p95, 1.1950 ms p99, and 1.1987 ms maximum per simulator step in the Python benchmark. It remained below the nominal budgets for 10 Hz, 20 Hz, and 50 Hz loops.
+
+An out-of-distribution clean sanity check showed all methods collision-free. SafeGraph preserved clean CACC behavior with RMS 0.2531 versus 0.2504 for raw CACC and trust AUC 0.9731.
+
+TECHNICAL ESSAY
+
+These diagnostics exposed the actual boundary of the contribution. The method was robust to larger platoons and different headways, but severe temporal staleness remained difficult. The shield protected against the worst physical outcomes while tracking degraded. This distinction prevented the manuscript from presenting "zero collisions" as proof that the entire control problem had been solved.
+
+---------------------------------------------------------------------
+19-20 JUNE 2026 [EXACT IN ATTACHED MANUSCRIPT]
+Invalid communication-noise sweep discovered and excluded
+---------------------------------------------------------------------
+
+EXPERIMENT NOTE
+
+An initial communication-noise sensitivity sweep was found to be invalid because the intended configuration keys did not actually change the experimental conditions. The output varied in presentation, but the requested noise setting was not being propagated through the simulator as intended.
+
+The sweep was excluded from the evidence base rather than reported. The manuscript explicitly recorded this decision in the threats-to-validity section. The final diagnostic package relied on experiments whose settings were verified: held-out attacks, platoon-size sweeps, headway sweeps, delay stress, latency, OOD sanity, representative trajectories, and SUMO validation.
+
+TECHNICAL ESSAY
+
+This was one of the most important quality-control moments in the project. A sensitivity plot can look plausible even when its control variable is not changing. Configuration-driven research code therefore needs explicit logging of the resolved parameter values, not only the requested command-line arguments.
+
+The experiment was not quietly repaired and rerun merely to preserve a desired narrative. It was removed because the attached manuscript deadline was close and the remaining verified experiments already supported the scoped claim. Future repository work should add configuration assertions and emit a per-run manifest containing the effective simulator settings.
+
+======================================================================
+SUMO VALIDATION AND SYSTEM-LEVEL ANALYSIS
+======================================================================
+
+---------------------------------------------------------------------
+20-21 JUNE 2026 [APPROXIMATE; RESULTS RECORDED IN MANUSCRIPT]
+SUMO/TraCI integrated validation
+---------------------------------------------------------------------
+
+EXPERIMENT NOTE
+
+The SUMO scenario used a straight two-lane road, five CAVs, a 0.05 s simulation step, a 120 s horizon, vehicle length 4.8 m, maximum speed 33.33 m/s, maximum acceleration 2.5 m/s2, and maximum deceleration 4.5 m/s2.
+
+Four controllers were tested: raw CACC, sensor-only ACC, trust CACC, and shielded trust CACC. Five communication conditions were tested: clean, FDI-position, FDI-velocity, delay, and packet loss. Five seeds were used per attack-method pair, producing 100 integrated runs.
+
+Under clean, delay, and packet-loss conditions, the methods remained free of unsafe-gap samples in the reported SUMO configuration. The most revealing results were under false-data injection.
+
+For FDI-position:
+
+- Raw CACC: RMS 7.966 +/- 2.966, minimum gap -1.476 +/- 4.791 m, 3702.4 +/- 4696.2 unsafe samples.
+- Trust CACC: RMS 68.291 +/- 129.903, minimum gap 4.770 +/- 6.903 m, 224.8 +/- 136.0 unsafe samples.
+- Shielded Trust CACC: RMS 1.613, minimum gap 6.162 m, zero unsafe samples.
+- Sensor-only ACC: RMS 1.615, minimum gap 6.059 m, zero unsafe samples.
+
+For FDI-velocity:
+
+- Raw CACC: RMS 12.477 +/- 4.168, minimum gap -10.270 +/- 8.115 m, 7112.4 +/- 3831.2 unsafe samples.
+- Trust CACC: RMS 4.106 +/- 3.700, minimum gap 3.471 +/- 3.931 m, 171.4 +/- 263.5 unsafe samples.
+- Shielded Trust CACC: RMS 1.613, minimum gap 6.162 m, zero unsafe samples.
+- Sensor-only ACC: RMS 1.615, minimum gap 6.059 m, zero unsafe samples.
+
+The shield activated 9426 times in each reported FDI configuration. This high count indicated sustained fallback behavior during severe corruption. It was interpreted as a diagnostic rather than presented as a desirable independent outcome.
+
+TECHNICAL ESSAY
+
+The SUMO results confirmed the prevention pattern but also exposed a subtle issue: under FDI-position, trust-weighted CACC without shielding produced extremely high variance and could be worse than raw CACC in RMS error. Low trust does not automatically create a good fallback controller. If corrupted cooperative information is suppressed without a stable transition to sensor-only behavior, tracking can become poor. The shielded controller effectively behaved close to the conservative sensor-only baseline during severe attacks.
+
+The correct conclusion was therefore not that the learned component dominated every baseline on every metric. The conclusion was that the architecture preserved clean cooperative behavior and provided an attack-aware path to conservative safe behavior when communication became dangerous.
+
+---------------------------------------------------------------------
+21 JUNE 2026 [APPROXIMATE]
+Representative trajectories, trust heatmap, and diagnostic integrity
+---------------------------------------------------------------------
+
+EXPERIMENT NOTE
+
+Representative-run plots were added for inter-vehicle gaps, spacing errors, velocities, and accelerations. A trust heatmap visualized the time-varying edge scores and showed periods where attacked V2V edges were downweighted before control.
+
+Aggregate diagnostic plots independently reproduced the primary patterns for RMS spacing error, collision count, and minimum gap. They were described as consistency checks, not as additional independent experiments.
+
+TECHNICAL ESSAY
+
+Aggregate tables answer whether a method wins; trajectories help explain how. Gap and acceleration plots can reveal oscillation, saturation, delayed recovery, or an intervention that a mean RMS value conceals. The trust heatmap connected the learned output to the communication graph and made the edge-level formulation visible.
+
+The representative run was not selected as proof of typical performance. Its purpose was mechanistic interpretation. Statistical conclusions continued to rely on held-out multi-seed aggregates.
+
+======================================================================
+PAPER DEVELOPMENT, REVIEW, AND SUBMISSION
+======================================================================
+
+---------------------------------------------------------------------
+20 JUNE 2026 [EXACT MANUSCRIPT METADATA]
+Major manuscript version compiled
+---------------------------------------------------------------------
+
+PROGRESS UPDATE
+
+The attached eleven-page manuscript was compiled around 20 June 2026 IST. Its title was "SafeGraph-CAV: Physics-Guided Graph Trust and Runtime Shielding for Cyber-Resilient Vehicle Platooning." The draft already contained the full pipeline, formal problem setup, attack suite, held-out benchmark, statistical tests, scalability/headway/delay results, SUMO validation, latency, OOD sanity, threats to validity, and reproducibility note.
+
+The manuscript's claim was deliberately narrowed. It stated that results were empirical and did not constitute formal string-stability certification, deployment-level safety proof, or real-vehicle validation.
+
+TECHNICAL ESSAY
+
+The paper was structured around a causal architecture rather than around the neural network alone:
+
+V2V messages -> physics/statistical/relational edge features -> graph trust -> trust-weighted CACC -> gap/TTC runtime shield -> vehicle dynamics.
+
+This ordering made the paper legible to readers from control, intelligent transportation, machine learning, and cybersecurity. It also prevented the GNN from becoming the entire novelty claim. The contribution was the closed-loop system architecture and its empirical validation.
+
+---------------------------------------------------------------------
+22 JUNE 2026 [EXACT]
+Manuscript completion and first arXiv submission attempt
+---------------------------------------------------------------------
+
+PROGRESS UPDATE
+
+The manuscript was treated as complete enough for external circulation. A first arXiv submission was initiated in cs.RO. The submission required endorsement from a qualified author; the recorded endorsement code was 8MAHYJ.
+
+The paper was linked to autonomous-vehicle-platooning literature, including work on safe and robust cooperative platoon control. The repository/project was by then consistently identified as SafeGraph-CAV or TrustGraph Platoon.
+
+READING NOTE
+
+Late-stage literature checks were used to ensure that the manuscript did not confuse adjacent contributions. Risk-aware MPC for cut-in scenarios addressed uncertain traffic interaction but not the same V2V trust problem. Secure event-triggered platoon controllers provided attack-resilient control under modeled attacks but generally did not use directed learned edge trust with a separate runtime gap/TTC shield. Communication and networking work on long platoons motivated topology-aware information flow but was not itself an adversarial trust mechanism.
+
+The related-work positioning became: SafeGraph-CAV is complementary to formal secure control and risk-aware MPC. It supplies a compact empirical architecture for relational V2V trust, cooperative information weighting, and runtime physical intervention.
+
+---------------------------------------------------------------------
+23 JUNE 2026 [EXACT]
+Draft circulated for review under a control-centered title
+---------------------------------------------------------------------
+
+PROGRESS UPDATE
+
+A review draft was circulated as "SafeGraph-CAV: Trust-Weighted CACC with Runtime Shielding for Cyber-Resilient Platooning." This title change shifted emphasis from the learning architecture to the control mechanism and safety layer.
+
+TECHNICAL ESSAY
+
+The change was more than cosmetic. "Physics-guided graph trust" describes how reliability is estimated, but "trust-weighted CACC with runtime shielding" describes what the system actually does. For an IEEE intelligent-systems venue, the latter framing made the engineering contribution immediately visible.
+
+The manuscript also strengthened the distinction between empirical string-like behavior and formal string-stability proof. Metrics such as disturbance amplification, spacing error, collisions, and minimum gap were reported, but no theorem certified the learned controller. This limitation remained explicit.
+
+---------------------------------------------------------------------
+24 JUNE 2026 [EXACT]
+Similarity screening and final submission coordination
+---------------------------------------------------------------------
+
+PROGRESS UPDATE
+
+An iThenticate preliminary report showed 18 percent overall similarity, with most overlap attributed to references and approximately 3 percent maximum matching in the substantive text. The manuscript was reviewed for final wording and submission ownership because the conference deadline was imminent.
+
+TECHNICAL ESSAY
+
+The similarity result illustrated why a raw percentage is not interpretable without source inspection. Bibliographic entries, standard method names, and unavoidable technical phrases can inflate the total. The relevant task was to inspect substantive matched passages, not to rewrite correct technical language into unnatural prose simply to reduce a number.
+
+The paper's restrained claims also helped reduce a different kind of publication risk: not plagiarism, but overstatement. Statements about "safety" were consistently tied to the evaluated simulator and threat assumptions.
+
+---------------------------------------------------------------------
+25 JUNE 2026 [EXACT]
+Final precheck and IEEE I4C-2026 submission
+---------------------------------------------------------------------
+
+PROGRESS UPDATE
+
+The final draft was prechecked for plagiarism, IEEE-style compliance, figure readability, and consistency. Some suggested edits were intentionally rejected when they did not align with the technical meaning. Figure fonts and caption spacing were enlarged where possible to improve readability in the two-column format.
+
+The paper was submitted to IEEE I4C-2026 in the track "COMPUTING & INTELLIGENT SYSTEMS." The submission was created at 17:08:36 GMT with Paper ID 926. The submitted title was:
+
+"SafeGraph-CAV: Trust-Weighted and Runtime-Shielded CACC for Cyber-Resilient Vehicle Platooning."
+
+The recorded author order in the submission system was Arawal Shukla, Krushna Das, and Revathi A. R., with Revathi A. R. marked primary in CMT. The submission abstract highlighted the 74.7 percent RMS reduction relative to raw CACC, 71.6 percent reduction relative to chi-square CACC, and elimination of observed unsafe-gap violations and collisions by the shielded method in the evaluated benchmark.
+
+TECHNICAL ESSAY
+
+The final title was the clearest version produced during the project. It named both functional components and avoided implying that graph learning alone guaranteed safety. "Runtime-shielded" communicated that safety intervention occurred after trust-weighted control.
+
+The submission marked the transition from an exploratory repository into a research artifact with a fixed claim, defined threat model, reproducible experiment matrix, and public-review target.
+
+---------------------------------------------------------------------
+25-28 JUNE 2026 [EXACT / APPROXIMATE]
+Post-submission repository and portfolio consolidation
+---------------------------------------------------------------------
+
+PROGRESS UPDATE
+
+The repository was described publicly as a Python/PyTorch research framework for secure longitudinal vehicle platooning under noisy and adversarial V2V communication. The project summary emphasized comparisons among raw CACC, sensor-only ACC, chi-square reliability, residual trust, learned graph trust, and shielded SafeGraph control.
+
+The repository URL used in portfolio material was:
+https://github.com/Arawal123/trustgraph-platoon
+
+The paper was described as an IEEE I4C-2026 submission under review. The wording evolved slightly across resume versions, but the technical project remained the same.
+
+TECHNICAL ESSAY
+
+The condensed portfolio description deliberately focused on system capability rather than listing every experiment. For the research-log website, however, the fuller record is more valuable: it shows that the final metric was not the product of a single model-training run but of repeated architecture decomposition, simulator validation, sensitivity analysis, and claim correction.
+
+======================================================================
+POST-SUBMISSION AUDIT AND CURRENT RESEARCH POSITION
+======================================================================
+
+---------------------------------------------------------------------
+22 JULY 2026 [EXACT]
+Submission metadata and authorship audit
+---------------------------------------------------------------------
+
+PROGRESS UPDATE
+
+The CMT record was revisited to verify author order, corresponding-author status, and whether the manuscript and portal metadata were aligned. The faculty advisor had created the CMT submission and was marked primary. This created ambiguity because "primary" or corresponding contact in the portal is not the same as first authorship on the manuscript.
+
+The audit preserved the distinction among:
+
+- author order printed in the manuscript;
+- author order entered in CMT;
+- the primary/corresponding contact used by the conference system;
+- contribution or co-first-author claims, if any.
+
+TECHNICAL ESSAY
+
+Authorship metadata is part of research reproducibility in the broad sense: it records responsibility and contribution. Portal order, PDF order, and camera-ready order should be reconciled before final publication. A conference system's primary contact flag does not automatically determine intellectual author order.
+
+The issue was not resolved by silently changing records after submission. It was treated as a collaboration and publication-process question to be clarified before any camera-ready version.
+
+---------------------------------------------------------------------
+31 JULY 2026 [EXACT]
+Retrospective consolidation for the research-log website
+---------------------------------------------------------------------
+
+PROGRESS UPDATE
+
+The project history was reconstructed into this research log using the manuscript, preserved development discussions, submission records, and remembered experimental decisions. The purpose is to expose the research process behind the finished paper rather than displaying only the final abstract and results.
+
+TECHNICAL ESSAY: WHAT THE PROJECT ACTUALLY CONTRIBUTED
+
+SafeGraph-CAV's strongest contribution is not a new control theorem and not a claim that a GNN can certify vehicle safety. It is an empirically validated systems architecture:
+
+- model V2V communication as directed relational claims;
+- infer edge-level trust using message content, physics residuals, statistical consistency, freshness, and graph context;
+- use trust inside cooperative control instead of stopping at attack classification;
+- enforce a separate physical runtime shield on the final command;
+- evaluate the complete chain under diverse attacks, held-out seeds, conventional and learned baselines, sensitivity sweeps, and an independent SUMO/TraCI layer.
+
+The work also produced a negative result that sharpened the claim: unshielded learned trust was not enough. It improved tracking and trust metrics but still allowed unsafe outcomes. The runtime shield was not a decorative module; it was necessary for the observed prevention result.
+
+TECHNICAL ESSAY: PRINCIPAL LIMITATIONS
+
+The present work remains limited in several important ways:
+
+1. No formal string-stability proof was derived for the learned trust-weighted controller.
+2. The runtime shield was empirically evaluated but not formally certified as an invariant-set or barrier-function controller.
+3. SUMO is a microscopic traffic simulator, not a high-fidelity vehicle dynamics platform.
+4. The threat model assumes trustworthy onboard physical sensing and does not cover direct actuator compromise.
+5. Packet loss and severe delay remain difficult because trust filtering does not reconstruct missing or stale dynamics.
+6. Large shield activation counts under severe FDI indicate that safe fallback behavior can dominate cooperative operation.
+7. No hardware-in-the-loop, embedded, CARLA, CarSim/Simulink, or real-vehicle validation has yet been completed.
+8. The invalid communication-noise sweep exposed the need for stronger resolved-configuration logging and assertions.
+
+READING NOTE: NEXT LITERATURE DIRECTIONS
+
+The most useful next reading directions are:
+
+- delay-compensated and predictor-based CACC;
+- packet-loss imputation and communication-quality-aware fallback;
+- control barrier functions and reachability-based runtime assurance;
+- formal or probabilistic string stability with switching trust weights;
+- adversarial graph learning and trust calibration under collusion;
+- multi-source redundancy and topology adaptation in long platoons;
+- high-fidelity vehicle dynamics and hardware-in-the-loop validation;
+- joint sensor and communication compromise, which breaks the current trusted-sensor assumption.
+
+EXPERIMENT NOTE: RECOMMENDED NEXT EXPERIMENTS
+
+The next experimental package should prioritize mechanism tests rather than simply adding more plots:
+
+1. Add an explicit communication-quality state machine that transitions among cooperative CACC, trust-weighted CACC, and sensor-only ACC.
+2. Compare the existing threshold shield against a control-barrier-function or reachability-based safety filter.
+3. Add delay prediction and packet-loss imputation, then measure whether RMS improves without increasing unsafe events.
+4. Run a full component ablation: graph context, physics regularizer, statistical feature, freshness feature, trust normalization, and shield.
+5. Verify every sensitivity sweep through resolved-config manifests and unit tests that assert the requested parameter changed.
+6. Expand OOD tests to attack magnitudes, attack timing, platoon topology, heterogeneous actuation lag, sensor noise, and unseen mixed attacks.
+7. Test in CARLA or CarSim/Simulink and then in hardware-in-the-loop before making stronger deployment claims.
+8. Report intervention duration and fallback occupancy, not only total shield activation count.
+
+======================================================================
+CONSOLIDATED READING NOTES
+======================================================================
+
+1. CACC AND STRING STABILITY
+
+Classical platooning research explains why cooperative information matters and why disturbance amplification must be controlled. The project used this literature to define spacing policy, tracking metrics, and the distinction between empirical disturbance behavior and a formal string-stability guarantee.
+
+Key references represented in the manuscript include Rajamani's Vehicle Dynamics and Control; Swaroop and Hedrick on string stability; Ploeg, van de Wouw, and Nijmeijer on Lp string stability; and Milanes et al. on real-traffic CACC.
+
+2. COMMUNICATION QUALITY AND PLATOON SAFETY
+
+Work on noisy V2V communication and headway selection showed that communication quality changes the feasible safety/performance region. Work on V2V safety analysis and long-platoon networking supported the need to treat topology, latency, and packet reception as control variables rather than merely network statistics.
+
+3. CYBERATTACKS AND SECURE CONTROL
+
+The secure-control literature covered spoofing, false-data injection, denial of service, event-triggered defense, and hybrid attacks. It established that communication attacks must be studied in closed loop. Chi-square reliability weighting became a strong conventional baseline because it explicitly tests V2V consistency using onboard sensing.
+
+4. GRAPH LEARNING
+
+Graph neural networks were used for relational inductive bias, not because "GNN" itself constituted novelty. Directed V2V links naturally map to edge-level predictions. The EdgeMLP ablation was necessary to test whether graph-context propagation added value beyond the same local edge features.
+
+5. RUNTIME ASSURANCE
+
+The project used a simple gap/TTC override rather than claiming formal runtime assurance. The architectural lesson is still important: safety-critical learning systems should separate performance-oriented inference from a physically grounded intervention layer. Future work should connect this architecture to formal control barrier functions or reachability analysis.
+
+6. RISK-AWARE AND HIGHER-FIDELITY CONTROL
+
+Risk-aware MPC for uncertain cut-ins and advanced vehicle dynamics work address complementary problems. They highlight the present study's scope boundary: SafeGraph-CAV isolates cyber-corrupted longitudinal V2V behavior. It does not solve general mixed-traffic planning, lane changes, or high-fidelity vehicle dynamics.
+
+======================================================================
+CONSOLIDATED EXPERIMENT INDEX
+======================================================================
+
+Main lightweight held-out benchmark:
+- Training seeds: 0-19.
+- Held-out evaluation seeds: 100-119.
+- Conditions: clean plus FDI-position, FDI-velocity, FDI-acceleration, replay, delay, packet loss, collusion, stealth, and mixed attacks.
+- Main reported attacked comparisons: 180 matched seed-attack pairs.
+
+Controllers/baselines appearing across the project:
+- Raw CACC.
+- No-V2V / sensor-only ACC.
+- Chi-square CACC.
+- Residual Trust CACC.
+- EdgeMLP Trust CACC.
+- SafeGraph-CACC.
+- Shielded Raw CACC.
+- Shielded EdgeMLP.
+- Shielded SafeGraph-CACC.
+- Oracle Trust CACC.
+
+Sensitivity and diagnostic experiments:
+- Platoon sizes: 4, 6, 8, 12, 16.
+- Time headways: 0.4, 0.6, 0.8, 1.0, 1.2 s.
+- Delay steps: 0, 1, 2, 3, 5.
+- Bootstrap confidence intervals.
+- Paired Wilcoxon tests with Holm correction.
+- Trust ROC-AUC and calibration diagnostics.
+- Representative trajectories.
+- Directed-edge trust heatmap.
+- Runtime latency at 10/20/50 Hz budgets.
+- OOD clean sanity test.
+- Invalid communication-noise sweep excluded after configuration audit.
+
+SUMO/TraCI validation:
+- Five vehicles on a straight two-lane network.
+- Four control modes.
+- Five communication conditions.
+- Five seeds.
+- Total: 100 integrated runs.
+
+======================================================================
+FINAL RESEARCH POSITION
+======================================================================
+
+SafeGraph-CAV progressed from a broad idea about GNN/PINN-style attack detection into a closed-loop cyber-physical architecture. Its development was driven by a sequence of corrections:
+
+- Detection alone was insufficient, so trust was integrated into CACC.
+- Learned trust was insufficient, so a separate runtime shield was added.
+- A proposed method versus raw CACC was insufficient, so sensor-only, statistical, residual, graph-free, shielded, and oracle baselines were added.
+- One simulation layer was insufficient, so SUMO/TraCI validation was added.
+- Aggregate metrics were insufficient, so held-out seeds, paired tests, confidence intervals, trajectories, trust heatmaps, latency, and OOD checks were added.
+- Plausible sensitivity output was insufficient, so the invalid noise sweep was excluded when its configuration was found not to change.
+- Strong empirical performance was insufficient for certification claims, so formal stability, simulator fidelity, sensing assumptions, and deployment limitations were explicitly preserved.
+
+The project is therefore best understood as a systems paper about how to compose learned relational trust with cooperative control and physical runtime intervention. Its most defensible result is not that every attacked trajectory was optimally controlled, but that the complete shielded architecture dramatically reduced attack-induced tracking error and eliminated observed collisions and crash penetration in the main held-out benchmark while preserving clean cooperative behavior.
+
+END OF RESEARCH LOG

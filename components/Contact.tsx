@@ -1,7 +1,17 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { collaborationButtons, emailLinks } from "@/data/site";
+import { identity } from "@/data/profile";
+
+const collaborationButtons = [
+  { label: "LinkedIn", href: identity.linkedin },
+  { label: "GitHub", href: identity.github },
+  { label: "View CV", href: identity.cv }
+];
+const emailLinks = [
+  { label: "Personal", value: identity.personalEmail, href: `mailto:${identity.personalEmail}` },
+  { label: "College", value: identity.collegeEmail, href: `mailto:${identity.collegeEmail}` }
+];
 
 export default function Contact() {
   return (
@@ -18,11 +28,11 @@ export default function Contact() {
       >
         <p className="label justify-center">Contact</p>
         <h2 className="serif-display text-balance mt-10 text-[clamp(3.4rem,8vw,8.8rem)] leading-[0.88]">
-          Let&apos;s build something thoughtful.
+          Continue the conversation.
         </h2>
         <p className="mx-auto mt-10 max-w-2xl text-balance text-lg leading-9 text-[#3d3934] md:text-xl md:leading-10">
-          I&apos;m open to meaningful collaborations, thoughtful technical work,
-          and conversations around AI, learning, and building.
+          Open to thoughtful research collaborations, technical opportunities,
+          and conversations around adaptive intelligent systems.
         </p>
 
         <motion.div
@@ -36,13 +46,13 @@ export default function Contact() {
             Interested in collaborating?
           </p>
 
-          <div className="mx-auto mt-12 grid max-w-xl gap-4 sm:grid-cols-2">
+          <div className="mx-auto mt-12 grid max-w-3xl gap-4 sm:grid-cols-3">
             {collaborationButtons.map((button) => (
               <a
                 key={button.label}
                 href={button.href}
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 className="focus-ring group relative flex min-h-20 items-center justify-center overflow-hidden border border-[#171717]/62 px-8 text-[0.72rem] font-bold uppercase tracking-[0.34em] text-[#171717]"
               >
                 <span className="absolute inset-x-0 bottom-0 h-0 bg-[#171717] transition-all duration-700 group-hover:h-full" />

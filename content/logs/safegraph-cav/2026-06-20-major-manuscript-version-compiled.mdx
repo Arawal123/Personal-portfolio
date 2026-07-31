@@ -1,0 +1,32 @@
+---
+title: "Major manuscript version compiled"
+slug: "2026-06-20-major-manuscript-version-compiled"
+project: "safegraph-cav"
+date: "2026-06-20"
+dateEnd: null
+dateDisplay: "20 June 2026"
+dateConfidence: "exact"
+entryTypes: ["progress-update"]
+summary: "The attached eleven-page manuscript was compiled around 20 June 2026 IST. Its title was \"SafeGraph-CAV: Physics-Guided Graph Trust and Runtime Shielding for Cyber-Resilient Vehicle Platooning.…"
+tags: ["SafeGraph-CAV","Cyber-Physical Systems","Reproducibility","Submission","Runtime shield","CACC"]
+featured: false
+draft: false
+sourceFile: "SafeGraph-CAV_Full_Research_Log.txt"
+sourceLineStart: 436
+sourceLineEnd: 454
+lastReviewed: "2026-07-31"
+---
+
+## Progress Update
+
+The attached eleven-page manuscript was compiled around 20 June 2026 IST. Its title was "SafeGraph-CAV: Physics-Guided Graph Trust and Runtime Shielding for Cyber-Resilient Vehicle Platooning." The draft already contained the full pipeline, formal problem setup, attack suite, held-out benchmark, statistical tests, scalability/headway/delay results, SUMO validation, latency, OOD sanity, threats to validity, and reproducibility note.
+
+The manuscript's claim was deliberately narrowed. It stated that results were empirical and did not constitute formal string-stability certification, deployment-level safety proof, or real-vehicle validation.
+
+## Technical Essay
+
+The paper was structured around a causal architecture rather than around the neural network alone:
+
+V2V messages -> physics/statistical/relational edge features -> graph trust -> trust-weighted CACC -> gap/TTC runtime shield -> vehicle dynamics.
+
+This ordering made the paper legible to readers from control, intelligent transportation, machine learning, and cybersecurity. It also prevented the GNN from becoming the entire novelty claim. The contribution was the closed-loop system architecture and its empirical validation.

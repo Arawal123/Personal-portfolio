@@ -1,0 +1,292 @@
+---
+title: "Retrospective Research-Log Reconstruction"
+slug: "2026-07-31-retrospective-research-log-reconstruction"
+project: "vara-pinn"
+date: "2026-07-31"
+dateEnd: null
+dateDisplay: "31 July 2026"
+dateConfidence: "exact"
+entryTypes: ["progress-update"]
+summary: "Git commits, repository documentation, manuscript versions, statistical notes, SRFP report, experiment CSVs, source code, test names, and submission timestamps were reviewed to reconstruct the research sequence.…"
+tags: ["VARA-PINN","Scientific ML","Kovasznay","Lid-driven cavity","Adaptive control","Ablation"]
+featured: true
+draft: false
+sourceFile: "FULL_RESEARCH_LOG.txt"
+sourceLineStart: 1046
+sourceLineEnd: 1332
+lastReviewed: "2026-07-31"
+---
+
+## Experiment Note
+
+Git commits, repository documentation, manuscript versions, statistical notes,
+SRFP report, experiment CSVs, source code, test names, and submission timestamps
+were reviewed to reconstruct the research sequence. Existing modified and
+untracked experiment/manuscript files were preserved.
+
+## Technical Essay
+
+The retrospective view shows that the project progressed through four technical
+levels:
+
+1. Local diagnosis: identify weak physical channels and spatial patches.
+2. Local action: adapt sampling and loss emphasis for a selected pair.
+3. Safe control: compare matched neutral/action trajectories, use Pareto guards,
+   trust regions, action memory, and rollback.
+4. Scientific validation: isolate references, match compute, compare modern
+   baselines, run ablations, report repeated seeds, and retain negative results.
+
+## Reading Note
+
+The strongest intellectual contribution is not any one heuristic. It is the
+combination of structured diagnostics and falsifiable intervention: the
+controller must show that its action helped relative to a matched neutral path,
+and it must restore state when that claim fails.
+
+## Progress Update
+
+This full text log was created as a source document for a future research-log
+website. It should be updated prospectively from this point onward so future
+entries can record exact hypotheses, commands, hardware, runtimes, plots,
+failures, decisions, and readings on the day they occur.
+
+ARCHITECTURE RETROSPECTIVE
+
+The final architecture can be understood as the following closed loop:
+
+    Coordinate network
+        -> automatic-differentiation PDE fields and residuals
+        -> reference-free channel maps
+        -> space/space-time patch aggregation
+        -> normalized severity, persistence, and trend
+        -> candidate sampling/local-loss/joint actions
+        -> gradient-conflict screen
+        -> matched neutral and action probes
+        -> Pareto acceptance and trust-radius update
+        -> commit best safe allocation OR roll back to neutral state
+        -> repeat under a fixed accounted budget.
+
+Important invariants in the mature design:
+
+- Dense analytical, Ghia, CFD, full-field, topology-reference, and final test
+  metrics do not enter controller decisions.
+- Sampling mass and local-loss multiplier mass are conserved.
+- Minimum uniform sampling and maximum patch concentration prevent collapse.
+- Model, optimizer, sampler, normalization, controller, and RNG states are
+  included in matched comparisons and rollback.
+- The neutral probe is part of the control-block budget; ordinary optimizer
+  progress is not mistaken for intervention benefit.
+- Core controller, physics formulation, and Reynolds continuation are separate
+  modules and separate claims.
+- Failed continuation stages remain available for diagnosis and do not enter
+  the main physical evidence table.
+- Final test metrics are computed separately from adaptation diagnostics.
+
+MAJOR BOTTLENECKS, CHALLENGES, AND HOW THEY WERE ADDRESSED
+
+1. GLOBAL LOSS HID LOCAL FAILURE
+
+Challenge:
+A global mean could fall while pressure, one velocity component, vorticity, a
+moving interface, or a boundary layer remained poor in a small region.
+
+Response:
+Build channel-specific diagnostic maps, partition the domain into patches, and
+track weak variable-region pairs with persistence and trend.
+
+2. A LOCAL FIX COULD DAMAGE OTHER PHYSICS
+
+Challenge:
+Increasing local sampling or weight could improve the chosen target but worsen
+continuity, momentum, boundary fit, speed, or another region.
+
+Response:
+Add gradient-conflict screening, matched neutral/action probes, Pareto guard
+tolerances, trust-radius control, and exact rollback.
+
+3. REFERENCE LEAKAGE
+
+Challenge:
+Ghia profiles and dense CFD fields were available to the evaluator and could
+accidentally influence controller decisions.
+
+Response:
+Keep them evaluation-only, create a source-level reference firewall, use an
+allowlist of reference-free guard metrics, and isolate sparse-CFD supervision as
+an explicitly labeled experiment.
+
+4. METRIC PATHOLOGIES
+
+Challenge:
+Relative L2 becomes meaningless for zero-reference channels; aggregate scores
+can conceal topology failure; adaptive weights can hide raw loss deterioration.
+
+Response:
+Guard small reference norms, correct rectangular metrics, report unweighted raw
+physics, add cavity topology/speed/orientation gates, and separate full-field,
+profile, sparse-data, and reference-free metrics.
+
+5. CAVITY CORNER AND NEAR-WALL INSTABILITY
+
+Challenge:
+Discontinuous lid corners and competing boundary/interior objectives produced
+near-wall errors, artificial bubbles, excessive speed, and wrong orientation.
+
+Response:
+Use patch-aware diagnostics, corner regularization, bounded near-wall repair,
+checkpoint restoration, speed and topology sanity gates, and Reynolds-aware
+settings.
+
+6. FORMULATION CONFOUNDING
+
+Challenge:
+Streamfunction and hard-boundary formulations could improve physical validity
+but also change architecture, derivative order, runtime, and optimization.
+
+Response:
+Revert premature mixing, retain canonical soft-BC UVP, and report hard-boundary
+streamfunction models as shared, separate physics-module experiments.
+
+7. COMPUTE FAIRNESS
+
+Challenge:
+VARA performs diagnostics, probes, and rollbacks. L-BFGS line searches use a
+variable number of closure calls. Equal epochs do not guarantee equal compute.
+
+Response:
+Track model steps, collocation evaluations, wall clock, controller work, probe
+steps, and rollback steps; provide several fairness scenarios; disable guarded
+L-BFGS repair in strict equal-compute studies.
+
+8. CONTINUATION RELIABILITY
+
+Challenge:
+A high-Re stage could inherit an invalid lower-Re checkpoint, and methods could
+share hidden state or unequal replay data.
+
+Response:
+Use method-isolated chains, reset optimizer moments, fix and seed previous-model
+replay, stop on reference-free gates, and exclude failed stages from headline
+tables while retaining them for diagnosis.
+
+9. SPARSE LOSS WIRING ACROSS BASELINES
+
+Challenge:
+Different trainer implementations could accidentally receive different sparse
+objectives or data access.
+
+Response:
+Centralize the sparse-data construction, make polish opt-in, test legacy-disabled
+equivalence, and rebuild unsafe wiring after reverts.
+
+10. LIMITED STATISTICAL POWER
+
+Challenge:
+Five seeds cannot support strong asymptotic inference, and percentage changes
+can be unstable when baseline errors are extremely small.
+
+Response:
+Report raw mean ± standard deviation, paired wins, 10,000-resample paired
+bootstrap intervals, exact Wilcoxon summaries, structural ties, and explicit
+descriptive-only scope.
+
+11. CLAIM DISCIPLINE
+
+Challenge:
+Some reconstruction metrics improved while cavity continuity moved slightly in
+the opposite direction; one high-Re point reversed the average trend.
+
+Response:
+Keep the continuity tradeoff and Re=5000 reversal in the paper. State that VARA
+improves reconstruction under the tested protocols but does not minimize every
+residual in every run.
+
+PAPER PROGRESSION RETROSPECTIVE
+
+Stage 1 - Prototype claim
+
+The earliest story was a Kovasznay demonstration: a controller could detect and
+repair localized multi-field errors. This was necessary but too narrow for a
+paper-level general claim.
+
+Stage 2 - Engineering benchmark claim
+
+The lid-driven cavity introduced sparse observations, wall singularities,
+topology, Reynolds continuation, and external evaluation references. It turned
+the method into a reconstruction and safe-control problem, but also revealed
+continuity and fairness complications.
+
+Stage 3 - Methodological claim
+
+VARA V2 supplied the paper's mature contribution: a budget-neutral controller
+with variable-region state, gradient screening, matched probes, trust-region
+updates, action memory, Pareto guards, and rollback. References were formally
+excluded from controller decisions.
+
+Stage 4 - Generalization and mechanism claim
+
+Allen-Cahn and advection-diffusion showed that the same control pattern could
+follow a moving interface and transported layer. Ablations showed that regional
+allocation was the main scalar-PDE mechanism and that variable identity added a
+smaller benefit in multi-field flow.
+
+Stage 5 - Evidence and scope
+
+Five-seed tables, modern baselines, continuation, runtime accounting,
+sensitivity analysis, paired bootstrap intervals, exact Wilcoxon summaries, and
+the retained Re=5000 reversal established a more credible evidence package. The
+paper explicitly limited claims by dimension, seed count, reference coverage,
+and reconstruction/continuity tradeoff.
+
+Stage 6 - Submission and integrity
+
+The manuscript was converted to Elsevier format, co-authorship and affiliations
+were finalized, floats and citations were audited, prose and similarity risks
+were reviewed, source/data packages were compiled independently, anonymized and
+identified variants were generated, and upload artifacts were verified.
+
+KEY RESULTS TO RETAIN ON THE RESEARCH-LOG WEBSITE
+
+- Kovasznay analytical benchmark, five seeds: mean reductions of approximately
+  33-46 percent across the reported velocity, pressure, vorticity, residual,
+  and global-objective quantities.
+- Lid-driven cavity Re=100 with 2 percent sparse CFD, five seeds: 9.1 percent
+  lower full-field velocity L2 and 26.2 percent lower sparse velocity MSE.
+- Re=100/400/1000 continuation: 9/9 sparse-velocity-MSE wins and 8/9
+  full-velocity-L2 wins.
+- Allen-Cahn, five seeds: 29/35 paired metric wins; approximately 35.1 percent
+  mean normalized reduction.
+- Advection-diffusion, five seeds: 35/35 paired metric wins; approximately 58.6
+  percent mean normalized reduction.
+- Variable-awareness cavity ablation: full VARA won 22/39 selected quantities
+  against regional control without variable identity, averaging +1.6 percent.
+- Sensitivity study: largest reported mean score increase under the tested
+  one-factor perturbations was 1.7 percent.
+- Single-seed Re=100-10,000 stress trace: smaller reference-free aggregate in
+  14/15 cases, with a retained 13.8 percent reversal at Re=5000.
+- Important caveat: cavity reconstruction improved while continuity changed
+  slightly in the unfavorable direction in some repeated comparisons.
+
+FINAL REFLECTION
+
+The project began with a simple dissatisfaction: a PINN's global loss did not
+say enough about the physical quality of the learned field. The final method
+turned that dissatisfaction into an auditable control system. VARA remembers
+which channel is failing, where the failure lives, how persistent it is, what
+action might address it, whether that action conflicts with protected physics,
+and whether it actually outperforms a matched neutral trajectory.
+
+The most valuable progress did not come only from successful experiments. It
+also came from the streamfunction revert, the Adam-to-L-BFGS revert, the repair-
+guard revert, the divergence-compatible lift revert, the gate-rescue revert,
+the reference-resolution revert, and the sparse-loss-wiring reverts. Each one
+removed a shortcut that could have weakened fairness, physical validity, or the
+meaning of the claim.
+
+The resulting paper is strongest when read as a study in guarded scientific
+adaptation: localize a problem, spend a bounded budget, compare against what
+would have happened anyway, and undo the action when the evidence is not good
+enough. That principle extends beyond the particular PINNs and benchmarks in
+this repository.
+
+END OF RECONSTRUCTED LOG

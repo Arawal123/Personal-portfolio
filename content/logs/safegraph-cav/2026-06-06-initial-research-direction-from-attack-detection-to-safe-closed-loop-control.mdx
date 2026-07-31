@@ -1,0 +1,39 @@
+---
+title: "Initial research direction: from attack detection to safe closed-loop control"
+slug: "2026-06-06-initial-research-direction-from-attack-detection-to-safe-closed-loop-control"
+project: "safegraph-cav"
+date: "2026-06-06"
+dateEnd: null
+dateDisplay: "6 June 2026"
+dateConfidence: "mixed"
+entryTypes: ["progress-update"]
+summary: "The project began from an interest in cyber-resilient connected and automated vehicles, specifically longitudinal vehicle platooning under unreliable or adversarial vehicle-to-vehicle communication.…"
+tags: ["SafeGraph-CAV","Cyber-Physical Systems","Adaptive control","Runtime shield","CACC","Attack evaluation"]
+featured: false
+draft: false
+sourceFile: "SafeGraph-CAV_Full_Research_Log.txt"
+sourceLineStart: 37
+sourceLineEnd: 62
+lastReviewed: "2026-07-31"
+---
+
+## Progress Update
+
+The project began from an interest in cyber-resilient connected and automated vehicles, specifically longitudinal vehicle platooning under unreliable or adversarial vehicle-to-vehicle communication. The first working idea was to combine physics-based consistency checking with a graph model that could assign trust scores to received V2V messages.
+
+The initial research question was roughly: can a platoon infer whether a communicated vehicle state is trustworthy by comparing it against local dynamics, neighboring vehicles, and the communication graph? This was initially close to an attack-detection project. The key conceptual shift was to ask a harder and more useful question: even if a suspicious message can be detected, how should that trust estimate change the control action, and what prevents a mistaken trust estimate from causing a collision?
+
+## Technical Essay
+
+The central idea emerged as a four-layer control architecture:
+
+1. Treat every received V2V packet as a directed edge claim from sender j to receiver i.
+2. Estimate edge-level reliability from communicated state, receiver state, relative motion, physical consistency, statistical consistency, and message freshness.
+3. Insert the estimated trust weights directly into cooperative adaptive cruise control rather than treating attack detection as a disconnected classifier.
+4. Supervise the final longitudinal command with a runtime gap/TTC shield so that learned trust is never treated as a safety certificate.
+
+This architecture separated two jobs that are frequently conflated. The trust model performs information selection; the shield performs last-mile safety intervention. That separation became the defining idea of SafeGraph-CAV.
+
+## Reading Note
+
+Early reading centered on three bodies of work: classical CACC and string stability, cyberattacks against V2V-enabled platoons, and graph learning for relational systems. The literature made the gap visible. Existing secure-control methods addressed spoofing, false-data injection, denial of service, or event-triggered control; graph learning offered relational inductive bias; runtime safety methods could override unsafe actions. However, these pieces were often studied separately. The project would connect relational trust, control integration, and runtime shielding in one empirical system.
