@@ -15,10 +15,10 @@ export default function MotionReveal({
   return (
     <motion.div
       className={className}
-      initial={reduced ? false : { opacity: 0.92, y: 18 }}
-      whileInView={reduced ? undefined : { opacity: 1, y: 0 }}
+      initial={reduced ? false : { clipPath: "inset(0 0 100% 0)", filter: "blur(5px)" }}
+      whileInView={reduced ? undefined : { clipPath: "inset(0 0 0% 0)", filter: "blur(0px)" }}
       viewport={{ once: true, margin: "-12% 0px" }}
-      transition={{ duration: 0.68, delay, ease: [0.22, 1, 0.36, 1] }}
+      transition={{ duration: 1.05, delay, ease: [0.16, 1, 0.3, 1] }}
     >
       {children}
     </motion.div>

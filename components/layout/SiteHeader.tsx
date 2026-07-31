@@ -21,7 +21,7 @@ export default function SiteHeader() {
     return () => window.removeEventListener("scroll", update);
   }, []);
   return (
-    <header className={`site-header ${scrolled ? "is-scrolled" : ""}`}>
+    <header className={`site-header ${scrolled ? "is-scrolled" : ""}`} style={{ viewTransitionName: "site-header" }}>
       <nav className="page-shell site-nav" aria-label="Primary navigation">
         <Link href="/" className="wordmark focus-ring" onClick={() => setMenuOpen(false)}>Arawal Shukla</Link>
         <div className="site-nav__links">

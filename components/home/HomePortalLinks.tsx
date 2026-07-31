@@ -9,14 +9,14 @@ export default function HomePortalLinks() {
   const ref = useRef<HTMLElement>(null);
   const reducedMotion = useReducedMotion();
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
-  const rawY = useTransform(scrollYProgress, [0, 1], ["-9%", "9%"]);
-  const rawX = useTransform(scrollYProgress, [0, 1], ["7%", "-7%"]);
-  const rawScale = useTransform(scrollYProgress, [0, 0.5, 1], [1.18, 1.05, 1.14]);
-  const imageY = useSpring(rawY, { stiffness: 68, damping: 22, mass: 0.6 });
-  const imageX = useSpring(rawX, { stiffness: 48, damping: 25, mass: 0.9 });
-  const imageScale = useSpring(rawScale, { stiffness: 62, damping: 21, mass: 0.62 });
-  const innerY = useTransform(scrollYProgress, [0, 1], [54, -54]);
-  const veilOpacity = useTransform(scrollYProgress, [0, 0.5, 1], [0.85, 0.48, 0.72]);
+  const rawY = useTransform(scrollYProgress, [0, 1], ["-2.5%", "2.5%"]);
+  const rawX = useTransform(scrollYProgress, [0, 1], ["2.8%", "-2.8%"]);
+  const rawScale = useTransform(scrollYProgress, [0, 0.5, 1], [1.08, 1.025, 1.07]);
+  const imageY = useSpring(rawY, { stiffness: 56, damping: 27, mass: 0.78 });
+  const imageX = useSpring(rawX, { stiffness: 42, damping: 27, mass: 1.02 });
+  const imageScale = useSpring(rawScale, { stiffness: 48, damping: 25, mass: 0.88 });
+  const innerY = useTransform(scrollYProgress, [0, 1], [18, -18]);
+  const veilOpacity = useTransform(scrollYProgress, [0, 0.5, 1], [0.76, 0.5, 0.68]);
 
   return (
     <section ref={ref} className="home-portals" aria-label="Explore the research">
