@@ -2,7 +2,7 @@ import Contact from "@/components/Contact";
 import FullBleedImageChapter from "@/components/FullBleedImageChapter";
 import Hero from "@/components/Hero";
 import Story from "@/components/Story";
-import { HomeHonour, ShortJourney } from "@/components/home/HomeSections";
+import { HomeHonour } from "@/components/home/HomeSections";
 import HomePortalLinks from "@/components/home/HomePortalLinks";
 
 export default function Home() {
@@ -68,7 +68,6 @@ export default function Home() {
           motionDirection="left"
           objectPosition="50% 50%"
         />
-        <ShortJourney />
         <Contact />
       </main>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }} />

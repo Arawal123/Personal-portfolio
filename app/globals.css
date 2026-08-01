@@ -4924,3 +4924,25 @@ body::before {
     transform: none !important;
   }
 }
+
+/* SRFP institutional watermark */
+.home-honour {
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.home-honour::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: url("/images/srfp-academies.png") center / min(72vw, 62rem) auto no-repeat;
+  opacity: 0.055;
+  filter: grayscale(1) contrast(0.82);
+  pointer-events: none;
+}
+
+.home-honour__composition {
+  position: relative;
+  z-index: 1;
+}
